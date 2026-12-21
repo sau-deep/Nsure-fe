@@ -57,7 +57,7 @@ jobs:
   deploy:
     name: Deploy this service
     needs: build
-    if: github.event_name == 'workflow_dispatch'
+    if: github.repository == 'TechBulls-Sais/Nsure-fe' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -125,3 +125,39 @@ jobs:
 
       - name: Check the live site
         run: curl -fsS -o /dev/null -w "frontend HTTP %{http_code}\n" "https://$DEPLOY_HOST/"
+
+  deploy-aws-test:
+    name: Deploy Nsure Life test frontend
+    needs: build
+    if: github.repository == 'sau-deep/Nsure-fe' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: nsure-life-test-frontend
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: nsure-fe-dist
+      - name: Unpack frontend
+        run: |
+          mkdir dist
+          tar -xzf nsure-fe.tgz -C dist
+          sed -i 's|<title>.*</title>|<title>Nsure Life</title>|' dist/index.html
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+      - name: Publish frontend and refresh CloudFront
+        env:
+          BUCKET: nsure-life-test-fe-017820702885
+          DISTRIBUTION: EJ5ZFB20DCWK9
+        run: |
+          aws s3 cp dist/assets/ "s3://$BUCKET/assets/" --recursive --cache-control 'public,max-age=31536000,immutable' --only-show-errors
+          aws s3 cp dist/ "s3://$BUCKET/" --recursive --exclude 'assets/*' --exclude 'index.html' --cache-control 'no-cache' --only-show-errors
+          aws s3 cp dist/index.html "s3://$BUCKET/index.html" --cache-control 'no-cache' --content-type text/html --only-show-errors
+          invalidation=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths '/*' --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION" --id "$invalidation"
+          curl --fail --silent --show-error https://nsure.diva-it.in/ | grep -F '<title>Nsure Life</title>'
