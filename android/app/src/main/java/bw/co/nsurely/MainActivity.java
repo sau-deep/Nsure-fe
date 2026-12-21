@@ -1,4 +1,4 @@
-package bw.co.nsurely.life;
+package bw.co.nsurely;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;

@@ -5,7 +5,7 @@
     <key>CFBundleName</key>
     <string>nsurely</string>
     <key>CFBundleIdentifier</key>
-    <string>bw.co.nsurely.life</string>
+    <string>bw.co.nsurely</string>
     <key>CFBundleShortVersionString</key>
     <string>1.0.0</string>
     <key>UILaunchStoryboardName</key>
