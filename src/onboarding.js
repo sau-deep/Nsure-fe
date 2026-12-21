@@ -1,4 +1,4 @@
-// Nsure 05 (NS-13, NS-14, NS-15): onboarding rules the screens show. The server enforces every one of them; these
+// nsurely 05 (NS-13, NS-14, NS-15): onboarding rules the screens show. The server enforces every one of them; these
 // helpers only decide what to say and which buttons to offer, so they are plain functions with unit tests.
 
 /** The invitation token from the page part of the address ("activate?token=…"), or "" when there is none. */

@@ -546,11 +546,11 @@ export default function CustomerPortal({
   return (
     <div className="customer-shell">
       <header className={"customer-top" + (scrolled ? " is-scrolled" : "")}>
-        <a className="customer-brand" href="#/overview" aria-label="Nsure Life home">
+        <a className="customer-brand" href="#/overview" aria-label="nsurely home">
           <img
             className="brand-logo"
-            src="/brand/nsure-life-logo.svg"
-            alt="Nsure Life"
+            src="/brand/nsurely-logo.svg"
+            alt="nsurely"
           />
         </a>
         <nav className="customer-nav" aria-label="Customer navigation">
@@ -1503,7 +1503,7 @@ export default function CustomerPortal({
       </main>
       )}
       <footer className="customer-footer">
-        <span>Nsure · Insurance, connected.</span>
+        <span>nsurely · Insurance, connected.</span>
         <span>Made for life. Built around you.</span>
       </footer>
       <AssistantChat session={session} />

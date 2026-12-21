@@ -1,4 +1,4 @@
-// Nsure 01 (NS-03): product release sign-offs. The server decides who may sign off and activate (distinct people,
+// nsurely 01 (NS-03): product release sign-offs. The server decides who may sign off and activate (distinct people,
 // never the maker or the approver, one function each) and sends its answer as `allowedActions`; these helpers only
 // turn that answer into what the release drawer shows and offers. They never widen it.
 

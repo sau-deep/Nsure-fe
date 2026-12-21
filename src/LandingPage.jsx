@@ -59,18 +59,18 @@ const questions = [
   ],
   [
     "What do I need before I can buy cover?",
-    "You need a Nsure customer account and a completed identity check. If your identity check is still pending, your Nsure administrator will need to verify it before you can purchase cover.",
+    "You need a nsurely customer account and a completed identity check. If your identity check is still pending, your nsurely administrator will need to verify it before you can purchase cover.",
   ],
   [
-    "Where can the Nsure team access the workspace?",
+    "Where can the nsurely team access the workspace?",
     "Choose Admin login at the top of the page. The operations workspace uses your staff account; customers should use Customer login.",
   ],
 ];
 
 function Brand() {
   return (
-    <a className="lp-brand" href="#/home" aria-label="Nsure Life home">
-      <img className="lp-brand-logo" src="/brand/nsure-life-logo.svg" alt="Nsure Life" />
+    <a className="lp-brand" href="#/home" aria-label="nsurely home">
+      <img className="lp-brand-logo" src="/brand/nsurely-logo.svg" alt="nsurely" />
     </a>
   );
 }
@@ -393,7 +393,7 @@ export default function LandingPage({ section = "home" }) {
                   A little cover.
                   <br />A world of care.
                 </strong>
-                <span>That’s the Nsure way.</span>
+                <span>That’s the nsurely way.</span>
               </div>
               <span className="lp-note-dot" />
             </div>
@@ -602,7 +602,7 @@ export default function LandingPage({ section = "home" }) {
             <p>
               Make space for what matters.
               <br />
-              Your Nsure journey starts here.
+              Your nsurely journey starts here.
             </p>
             <a className="lp-button lp-button-dark" href="#/login/customer">
               Explore your cover <ArrowUpRight size={18} />
@@ -627,7 +627,7 @@ export default function LandingPage({ section = "home" }) {
           </div>
         </div>
         <div className="lp-footer-bottom">
-          <span>© {new Date().getFullYear()} Nsure. Insurance, connected.</span>
+          <span>© {new Date().getFullYear()} nsurely. Insurance, connected.</span>
           <p>
             Cover is subject to eligibility
             and policy terms.

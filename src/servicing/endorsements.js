@@ -1,4 +1,4 @@
-// Nsure 08 (NS-29, NS-30, NS-31, NS-27): what the endorsement and renewal screens offer and when they let a person
+// nsurely 08 (NS-29, NS-30, NS-31, NS-27): what the endorsement and renewal screens offer and when they let a person
 // confirm. The server enforces every rule (product-scoped plans, custom cover limits, preview binding, underwriting and
 // independent approval, consent); these helpers only keep the screen from offering what the server would refuse.
 import { formatMoney } from "../data.js";

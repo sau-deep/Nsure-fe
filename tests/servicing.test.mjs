@@ -1,4 +1,4 @@
-// Nsure 08 regression tests: what the endorsement, renewal and group-renewal screens offer and when they let a person
+// nsurely 08 regression tests: what the endorsement, renewal and group-renewal screens offer and when they let a person
 // confirm (NS-27 … NS-31). The server enforces every rule; these keep the screens from offering what it would refuse.
 import test from "node:test";
 import assert from "node:assert/strict";

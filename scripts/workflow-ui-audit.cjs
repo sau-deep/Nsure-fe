@@ -1,14 +1,14 @@
 // Read-only workflow review using demo accounts. No create/save/approve/payment action is submitted.
 // Customer eligibility and payment-result responses are browser fixtures for presentation coverage only.
-// Start the demo backend and frontend, then set PLAYWRIGHT_CHANNEL / NSURE_SCREENSHOT_DIR as needed.
+// Start the demo backend and frontend, then set PLAYWRIGHT_CHANNEL / NSURELY_SCREENSHOT_DIR as needed.
 const { chromium, expect } = require("@playwright/test");
 const { signInStaff, BASE } = require("./smoke-support.cjs");
 const fs = require("fs");
 const path = require("node:path");
 const os = require("node:os");
 const out =
-  process.env.NSURE_SCREENSHOT_DIR ||
-  path.join(os.tmpdir(), "nsure-workflow-audit");
+  process.env.NSURELY_SCREENSHOT_DIR ||
+  path.join(os.tmpdir(), "nsurely-workflow-audit");
 fs.mkdirSync(out, { recursive: true });
 const report = { screens: [], failures: [], errors: [], skipped: [] };
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");

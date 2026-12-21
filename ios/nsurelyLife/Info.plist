@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>Nsure Life</string>
+    <string>nsurely</string>
     <key>CFBundleIdentifier</key>
-    <string>bw.co.nsure.life</string>
+    <string>bw.co.nsurely.life</string>
     <key>CFBundleShortVersionString</key>
     <string>1.0.0</string>
     <key>UILaunchStoryboardName</key>

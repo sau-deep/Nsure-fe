@@ -1,8 +1,8 @@
 // Mobile app shell (RFP native-mobile exception, delivered as an installable app): caches the app shell so the portal
 // opens offline; API calls always go to the network and are never cached (they carry personal data).
-const SHELL = "nsure-shell-v1";
+const SHELL = "nsurely-shell-v1";
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(["/", "/index.html", "/manifest.webmanifest", "/brand/nsure-life-mark.svg"])));
+  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(["/", "/index.html", "/manifest.webmanifest", "/brand/nsurely-mark.svg"])));
   self.skipWaiting();
 });
 self.addEventListener("activate", (e) => {

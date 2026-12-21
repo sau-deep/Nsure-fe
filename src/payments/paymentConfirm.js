@@ -1,4 +1,4 @@
-// Nsure 07 (NS-20, NS-32): what a premium confirmation shows and sends. Pure functions, so the rules the screens
+// nsurely 07 (NS-20, NS-32): what a premium confirmation shows and sends. Pure functions, so the rules the screens
 // follow are tested without a browser. The server enforces every rule again; the screen only shows what will
 // happen and never guesses an amount, a period or a method.
 import { formatMoney } from "../data.js";

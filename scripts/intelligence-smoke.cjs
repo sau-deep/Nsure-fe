@@ -30,7 +30,7 @@ run("command palette (keyboard and button), theme switch, reduced motion, mobile
   const themes = page.getByRole("radiogroup", { name: "Colour theme" });
   await themes.getByRole("radio", { name: "Dark theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await screenshot(page, "nsure-intelligence-dark.png");
+  await screenshot(page, "nsurely-intelligence-dark.png");
   await themes.getByRole("radio", { name: "Light theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
@@ -44,6 +44,6 @@ run("command palette (keyboard and button), theme switch, reduced motion, mobile
   const box = await page.getByRole("dialog").boundingBox();
   assert(box.x >= 0 && box.x + box.width <= 390, "The command palette fits a phone");
   await page.keyboard.press("Escape");
-  await screenshot(page, "nsure-intelligence-mobile.png");
+  await screenshot(page, "nsurely-intelligence-mobile.png");
   assertNoErrors(page);
 });

@@ -1,4 +1,4 @@
-// Nsure 06 (NS-17, NS-19): what the new-business wizard holds about the chosen plan and its price, kept free of React
+// nsurely 06 (NS-17, NS-19): what the new-business wizard holds about the chosen plan and its price, kept free of React
 // so the rules can be tested on their own. The server prices and stores every quote; the screen only shows the one it
 // will submit, and submits that quote by reference and version, never a price of its own.
 

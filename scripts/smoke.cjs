@@ -8,7 +8,7 @@ run("staff sign-in with one-time code; overview; navigation; customer search; wo
   const page = await openPage(browser);
   await signInStaff(page, "admin");
   await expect(page.getByRole("heading", { level: 1, name: /A good day to make a difference/ })).toBeVisible();
-  await screenshot(page, "nsure-dashboard.png");
+  await screenshot(page, "nsurely-dashboard.png");
 
   // The sidebar: the Customers group opens the customer directory.
   const nav = page.getByRole("navigation", { name: "Main navigation" });
@@ -43,7 +43,7 @@ run("staff sign-in with one-time code; overview; navigation; customer search; wo
   // Phone width: no sideways scrolling, and the menu still navigates.
   await goTo(page, "overview", /A good day to make a difference/);
   await assertFits(page, 390, "Overview");
-  await screenshot(page, "nsure-mobile.png");
+  await screenshot(page, "nsurely-mobile.png");
   await page.getByRole("button", { name: "Toggle navigation" }).click();
   await nav.getByRole("link", { name: "Work queue", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Work queue" })).toBeVisible();

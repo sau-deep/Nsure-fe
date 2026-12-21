@@ -1,4 +1,4 @@
-// Nsure 02 regression tests (NS-02, NS-04, NS-05, NS-06, NS-07, NS-08): what the product studio and the release
+// nsurely 02 regression tests (NS-02, NS-04, NS-05, NS-06, NS-07, NS-08): what the product studio and the release
 // drawer offer. The server enforces the same rules; the screen only shows what the server allows.
 import { test } from "node:test";
 import assert from "node:assert/strict";

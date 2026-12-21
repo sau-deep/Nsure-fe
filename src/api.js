@@ -71,8 +71,8 @@ export async function closeSession(session) {
 // dev server's own empty 500 (Vite answers that way when nothing listens on the API port). A real backend error
 // always carries a JSON body with its own message, so it never lands here.
 const UNREACHABLE =
-  "The Nsure server is not responding. Please try again in a moment." +
-  (import.meta.env.DEV ? " (Start the Nsure backend on port 8091.)" : "");
+  "The nsurely server is not responding. Please try again in a moment." +
+  (import.meta.env.DEV ? " (Start the nsurely backend on port 8091.)" : "");
 
 function unreachable(response, data) {
   return [502, 503, 504].includes(response.status) || (response.status >= 500 && data == null);

@@ -1,4 +1,4 @@
-// Nsure 03 (NS-09, NS-10, NS-11): what the rate table screens show and offer. The server decides: it creates a
+// nsurely 03 (NS-09, NS-10, NS-11): what the rate table screens show and offer. The server decides: it creates a
 // table with its first draft only for an existing plan without one, records re-rate notice as evidence tied to the
 // version's exact rates (a date typed at approval is refused), lets only Compliance decide a notice exception, and
 // answers every version with what this user may do (`permittedActions`) and why the rest is blocked

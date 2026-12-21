@@ -38,7 +38,7 @@ export default function AssistantChat({ session }) {
           aria-label="Assistant"
           style={{ width: 340, maxWidth: "100%", height: 420, display: "flex", flexDirection: "column", background: "var(--surface, #fff)", color: "var(--text, #1b1b1b)", border: "1px solid var(--border, #ddd)", borderRadius: 12, boxShadow: "0 8px 24px rgba(0,0,0,.18)", marginBottom: 8 }}
         >
-          <header style={{ padding: "10px 12px", borderBottom: "1px solid var(--border, #ddd)", fontWeight: 600 }}>Nsure assistant</header>
+          <header style={{ padding: "10px 12px", borderBottom: "1px solid var(--border, #ddd)", fontWeight: 600 }}>nsurely assistant</header>
           <div role="log" aria-live="polite" style={{ flex: 1, overflow: "auto", padding: 12, display: "grid", gap: 8, alignContent: "start" }}>
             {log.map((m, i) => (
               <div key={i} style={{ justifySelf: m.from === "you" ? "end" : "start", maxWidth: "85%", padding: "8px 10px", borderRadius: 10, background: m.from === "you" ? "var(--accent-soft, #e7f0e1)" : "var(--surface-2, #f3f3f3)" }}>

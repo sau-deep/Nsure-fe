@@ -1,4 +1,4 @@
-// Nsure 09 regression tests (NS-23 to NS-26): what the claim screen offers. The server enforces every rule; these check
+// nsurely 09 regression tests (NS-23 to NS-26): what the claim screen offers. The server enforces every rule; these check
 // the screen reads its answer (claim.authority) and never offers what it would refuse.
 import { test } from "node:test";
 import assert from "node:assert/strict";

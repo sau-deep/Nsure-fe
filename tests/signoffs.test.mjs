@@ -1,4 +1,4 @@
-// Nsure 01 regression tests (NS-03): what the release drawer offers for functional sign-offs. The server enforces the
+// nsurely 01 regression tests (NS-03): what the release drawer offers for functional sign-offs. The server enforces the
 // same rules (distinct signers, never the maker or approver); the screen only shows what the server allows.
 import { test } from "node:test";
 import assert from "node:assert/strict";

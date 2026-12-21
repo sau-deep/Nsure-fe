@@ -49,7 +49,7 @@ run("dropdown: open, selected state, keyboard and mouse choice, Escape and focus
   await expect(product).toHaveText(last);
   await product.click();
   await expect(page.getByRole("listbox")).toBeVisible();
-  await screenshot(page, "nsure-dropdown-desktop.png");
+  await screenshot(page, "nsurely-dropdown-desktop.png");
   const heading = await dialog.getByRole("heading", { name: "A little protection goes a long way." }).boundingBox();
   await page.mouse.click(heading.x + 10, heading.y + 5);
   await expect(page.getByRole("listbox")).toHaveCount(0);
@@ -61,7 +61,7 @@ run("dropdown: open, selected state, keyboard and mouse choice, Escape and focus
   const box = await page.getByRole("listbox").boundingBox();
   assert(box.x >= 0 && box.x + box.width <= 390, "Menu fits the phone's width");
   assert(box.y >= 0 && box.y + box.height <= 844, "Menu fits the phone's height");
-  await screenshot(page, "nsure-dropdown-mobile.png");
+  await screenshot(page, "nsurely-dropdown-mobile.png");
   // A full-page screenshot resizes the page for the capture, and the menu closes itself on any resize; open it again
   // so the Escape below closes the menu (not the dialog) at phone width.
   if (!(await page.getByRole("listbox").count())) await product.click();

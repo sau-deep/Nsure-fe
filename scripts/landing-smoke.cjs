@@ -24,7 +24,7 @@ run("landing: skip link, sign-in routes, flip cards, FAQ, reduced motion, respon
   await page.locator(".login-switch").getByRole("button", { name: "Customer", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Customer sign-in" })).toBeVisible();
   await expect(page.locator('input[autocomplete="username"]')).toHaveAttribute("placeholder", "Your username");
-  await page.getByRole("link", { name: /Back to Nsure/ }).click();
+  await page.getByRole("link", { name: /Back to nsurely/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Life happens.");
   await header.getByRole("link", { name: /Customer login/ }).click();
   await expect(page.getByRole("heading", { name: "Customer sign-in" })).toBeVisible();
@@ -63,7 +63,7 @@ run("landing: skip link, sign-in routes, flip cards, FAQ, reduced motion, respon
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
   await page.goto(BASE + "/#/home");
-  await screenshot(page, "nsure-landing-desktop.png");
+  await screenshot(page, "nsurely-landing-desktop.png");
   for (const width of [320, 390, 768, 1024]) {
     await assertFits(page, width, "Landing page");
   }
@@ -83,6 +83,6 @@ run("landing: skip link, sign-in routes, flip cards, FAQ, reduced motion, respon
   await page.getByRole("button", { name: "Open navigation" }).click();
   await page.locator("#landing-navigation").getByRole("link", { name: /Customer login/ }).click();
   await expect(page.getByRole("heading", { name: "Customer sign-in" })).toBeVisible();
-  await screenshot(page, "nsure-landing-mobile.png");
+  await screenshot(page, "nsurely-landing-mobile.png");
   assertNoErrors(page);
 });

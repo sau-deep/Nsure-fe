@@ -66,7 +66,7 @@ export default function Migration({ session, notify, profile }) {
       <Heading
         eyebrow="DATA MIGRATION"
         title="Migration and legacy identifiers"
-        subtitle="A legacy file is staged and checked row by row (the rehearsal), committed by someone else, and reconciled. A legacy number always maps to one Nsure record."
+        subtitle="A legacy file is staged and checked row by row (the rehearsal), committed by someone else, and reconciled. A legacy number always maps to one nsurely record."
       />
       <Tabs value={tab} onChange={setTab} tabs={[["batches", "Load batches"], ["ids", "External identifiers"]]} />
       {tab === "batches" ? <Batches session={session} notify={notify} profile={profile} /> : <ExternalIds session={session} notify={notify} />}
@@ -167,7 +167,7 @@ function Batches({ session, notify, profile }) {
               { key: "legacyId", label: "Legacy id" },
               { key: "status", label: "Status", render: (r) => <Badge tone={r.status === "INVALID" ? "red" : r.status === "LOADED" ? "green" : "blue"}>{r.status.replace("_", " ")}</Badge> },
               { key: "error", label: "Problem", render: (r) => r.error || "—" },
-              { key: "targetRef", label: "Nsure record", render: (r) => r.targetRef || "—" },
+              { key: "targetRef", label: "nsurely record", render: (r) => r.targetRef || "—" },
             ]}
           />
         </Drawer>
@@ -183,7 +183,7 @@ function ExternalIds({ session, notify }) {
   const search = async () => {
     if (!query.entityRef.trim() && !(query.system.trim() && query.externalId.trim())) {
       await action.run(async () => {
-        throw new Error("Enter a source system and an external id, or an Nsure reference.");
+        throw new Error("Enter a source system and an external id, or an nsurely reference.");
       });
       setRows([]);
       return;
@@ -195,7 +195,7 @@ function ExternalIds({ session, notify }) {
     if (r) setRows(r.data);
   };
   return (
-    <Panel title="External identifier lookup" subtitle="Find the Nsure record a legacy or partner identifier maps to, or every identifier a record has.">
+    <Panel title="External identifier lookup" subtitle="Find the nsurely record a legacy or partner identifier maps to, or every identifier a record has.">
       <FormGrid submitLabel="Look up" busy={action.busy} error={action.error} onSubmit={search}>
         <Field label="Source system">
           <input value={query.system} onChange={(e) => setQuery({ ...query, system: e.target.value })} />
@@ -203,7 +203,7 @@ function ExternalIds({ session, notify }) {
         <Field label="External id">
           <input value={query.externalId} onChange={(e) => setQuery({ ...query, externalId: e.target.value })} />
         </Field>
-        <Field label="…or Nsure reference">
+        <Field label="…or nsurely reference">
           <input value={query.entityRef} onChange={(e) => setQuery({ ...query, entityRef: e.target.value })} />
         </Field>
       </FormGrid>
@@ -216,7 +216,7 @@ function ExternalIds({ session, notify }) {
           { key: "sourceSystem", label: "System" },
           { key: "entityType", label: "Type" },
           { key: "externalId", label: "External id" },
-          { key: "entityRef", label: "Nsure record" },
+          { key: "entityRef", label: "nsurely record" },
           { key: "origin", label: "From" },
           { key: "recordedBy", label: "By" },
         ]}

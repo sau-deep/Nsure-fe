@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 // The chosen theme is "light" or "dark". It is applied as data-theme on <html>, which switches color-scheme and
 // so every light-dark() colour in the stylesheets.
-const KEY = "nsure-theme";
+const KEY = "nsurely-theme";
 const CHOICES = ["light", "dark"];
 const listeners = new Set();
 

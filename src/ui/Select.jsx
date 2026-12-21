@@ -43,7 +43,7 @@ export default function Select({
       <SelectPrimitive.Trigger
         {...triggerProps}
         className={"ns-select-trigger " + className}
-        data-nsure-select-trigger=""
+        data-nsurely-select-trigger=""
         type="button"
       >
         <SelectPrimitive.Value />
@@ -54,7 +54,7 @@ export default function Select({
       <SelectPrimitive.Portal container={container || undefined}>
         <SelectPrimitive.Content
           className="ns-select-content"
-          data-nsure-select-popup=""
+          data-nsurely-select-popup=""
           position="popper"
           side="bottom"
           sideOffset={7}

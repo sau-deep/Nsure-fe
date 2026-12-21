@@ -39,7 +39,7 @@ import {
 
 // IL03 policy administration and IL04 family administration: previewed endorsements, dated insured lives,
 // contractual benefits the product defines, reinstatements and reasoned terminations.
-// Nsure 08: confirm only a matching, unexpired preview (NS-31); product-scoped cover changes (NS-29); the loading kept
+// nsurely 08: confirm only a matching, unexpired preview (NS-31); product-scoped cover changes (NS-29); the loading kept
 // and approvals shown (NS-30); individual renewals and the effective-date work queue (NS-27).
 
 const ROUTE = {
@@ -1411,7 +1411,7 @@ function Renewals({ session, notify, profile, onOpen, onChange }) {
   );
 }
 
-// ── Nsure 08: effective-date work and its exception queue ──────────────────────────────────────
+// ── nsurely 08: effective-date work and its exception queue ──────────────────────────────────────
 
 const DUE_STATUS = {
   DONE: ["Done", "green"],

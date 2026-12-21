@@ -1,5 +1,5 @@
 // Read-only visual coverage against the real demo backend. No business records are changed.
-// PLAYWRIGHT_CHANNEL=chromium NSURE_SCREENSHOT_DIR=/tmp/nsure-audit node scripts/ui-audit.cjs
+// PLAYWRIGHT_CHANNEL=chromium NSURELY_SCREENSHOT_DIR=/tmp/nsurely-audit node scripts/ui-audit.cjs
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -7,7 +7,7 @@ const { chromium, expect } = require("@playwright/test");
 const { BASE, signInStaff } = require("./smoke-support.cjs");
 
 const OUT =
-  process.env.NSURE_SCREENSHOT_DIR || path.join(os.tmpdir(), "nsure-ui-audit");
+  process.env.NSURELY_SCREENSHOT_DIR || path.join(os.tmpdir(), "nsurely-ui-audit");
 const routes = [
   "overview",
   "work-queue",

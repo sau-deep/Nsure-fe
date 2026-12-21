@@ -1,10 +1,10 @@
-# Nsure — frontend
+# nsurely — frontend
 
-A React + Vite insurance workspace. Sign-in and portfolio records use the Nsure backend.
+A React + Vite insurance workspace. Sign-in and portfolio records use the nsurely backend.
 
 ## Run locally
 
-Start `Nsure-be` on port 8091, then from this folder (Node.js 22.12+):
+Start `nsurely-be` on port 8091, then from this folder (Node.js 22.12+):
 
 ```sh
 npm install
@@ -56,7 +56,7 @@ What a staff user sees follows the permission codes in `GET /me` (`permissions`;
 ## Demo boundaries
 
 - All people, records, premiums, cover amounts, metrics, and activity are fictional or illustrative. They are not approved tariffs or contractual promises.
-- Every workspace screen reads and writes through the Nsure backend (`src/api.js` `request()`); records persist in the backend database, not in React memory. `src/data.js` holds formatting helpers only.
+- Every workspace screen reads and writes through the nsurely backend (`src/api.js` `request()`); records persist in the backend database, not in React memory. `src/data.js` holds formatting helpers only.
 - Uploads (identity documents, claim evidence, agent evidence) are sent to the backend, held in document quarantine and released by a different person. Census files are staged, validated row by row and committed to scheme membership by the backend.
 - The backend authenticates every request, checks permissions server-side and keeps audit evidence. UI guards in `src/access.js` only hide what a role cannot do.
 - External providers (bank and payment rails, Email/WhatsApp/SMS, KYC/AML screening, GL, reinsurer feeds) are simulators in the backend until the insurer's providers are contracted. No real money moves and no real messages are sent.
@@ -94,11 +94,11 @@ read (the workspace check also confirms that a read-only role has no work to tak
 errors or sideways scrolling at phone width. Screenshots go to the operating system temporary directory. Shared set-up
 is in `scripts/smoke-support.cjs`.
 
-Optional environment variables: `NSURE_BASE_URL` (default `http://127.0.0.1:5180`), `NSURE_SCREENSHOT_DIR` (existing
-directory), `PLAYWRIGHT_CHANNEL` (defaults to `chrome`), `NSURE_PASSWORD` (default `password`) and
-`NSURE_ONE_TIME_CODE` (only for a backend that does not show the demo code).
+Optional environment variables: `NSURELY_BASE_URL` (default `http://127.0.0.1:5180`), `NSURELY_SCREENSHOT_DIR` (existing
+directory), `PLAYWRIGHT_CHANNEL` (defaults to `chrome`), `NSURELY_PASSWORD` (default `password`) and
+`NSURELY_ONE_TIME_CODE` (only for a backend that does not show the demo code).
 
-The UI audits create screenshot folders and an `audit.json` report under `NSURE_SCREENSHOT_DIR` (or a dedicated
+The UI audits create screenshot folders and an `audit.json` report under `NSURELY_SCREENSHOT_DIR` (or a dedicated
 temporary folder). They check desktop, tablet, and phone widths without submitting business changes. The workflow
 audit uses browser-only fixtures for the eligible customer purchase form and payment result states; it does not
 change customer eligibility or make payments. Use `PLAYWRIGHT_CHANNEL=chromium` for Playwright's bundled browser.
@@ -134,7 +134,7 @@ Dropdown fields share a themed Radix Select menu with selected checkmarks, keybo
 
 ## Public landing page
 
-The root URL now opens a responsive Nsure landing page. It includes product cards with explicit flip controls, a short getting-started guide, expandable FAQs, and **Admin login** and **Customer login** links in the header. Product copy is introductory and illustrative; current products and eligibility remain in the authenticated portal.
+The root URL now opens a responsive nsurely landing page. It includes product cards with explicit flip controls, a short getting-started guide, expandable FAQs, and **Admin login** and **Customer login** links in the header. Product copy is introductory and illustrative; current products and eligibility remain in the authenticated portal.
 
 - `#/home`: landing page; `#/cover`, `#/how-it-works`, and `#/questions`: landing sections.
 - `#/login/customer`: existing customer sign-in form.

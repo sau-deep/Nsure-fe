@@ -563,7 +563,7 @@ export default function ControlsExtensions({ session, notify, profile }) {
             {...p}
             key="promote"
             title="This service"
-            subtitle="Nsure is one service. Record the build that this service is running."
+            subtitle="nsurely is one service. Record the build that this service is running."
             path="/ops/promotions"
             keys={["buildRef", "stage", "note", "recordedBy", "recordedAt"]}
             form={{
@@ -886,7 +886,7 @@ function ExitExportPanel({ session, notify }) {
       const blob = await r.blob();
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "nsure-exit-export.zip";
+      a.download = "nsurely-exit-export.zip";
       a.click();
     }, "Exit export downloaded");
   };

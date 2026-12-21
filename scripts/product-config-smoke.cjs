@@ -16,7 +16,7 @@ run("product studio: list, filters, search, wizard validation, discard without s
   const search = page.getByRole("textbox", { name: "Search configurations" });
   await search.fill("no product is called this");
   await search.fill("");
-  await screenshot(page, "nsure-product-studio.png");
+  await screenshot(page, "nsurely-product-studio.png");
 
   // The wizard checks the essentials before it moves on.
   await page.getByRole("button", { name: "Create product", exact: true }).click();

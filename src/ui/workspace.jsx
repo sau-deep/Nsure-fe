@@ -20,7 +20,7 @@ import { formatDateTime, formatMoney } from "../data";
 
 export { Dialog, Drawer, useConfirm } from "./overlay";
 
-// Building blocks for the Nsure Life operational workspaces (group, finance, distribution, reinsurance,
+// Building blocks for the nsurely operational workspaces (group, finance, distribution, reinsurance,
 // communications, service desk, integration, reports). They reuse the app's own classes (page-heading, panel,
 // data-table, badge, btn, filter-tab, form-label) so new pages look like the existing ones.
 
@@ -40,7 +40,7 @@ const LEGACY_FLAGS = {
 
 /**
  * Whether the signed-in user holds a permission code: the same code the API checks (spec 04 A-9). Deny by default
- * (Nsure Life NS-SH11-002): no role, the administrator included, passes by name.
+ * (nsurely NS-SH11-002): no role, the administrator included, passes by name.
  */
 export const can = (profile, code) =>
   Boolean(profile?.permissions?.includes(code) || (LEGACY_FLAGS[code] && profile?.[LEGACY_FLAGS[code]]));
@@ -51,7 +51,7 @@ export const pula = (value) => formatMoney(Number(value || 0), { cents: "always"
 // A date-only value (due, paid-to, effective date) shows just its date (NS-33).
 export const when = (value) => formatDateTime(value);
 
-export function Heading({ eyebrow = "NSURE LIFE", title, subtitle, children }) {
+export function Heading({ eyebrow = "NSURELY", title, subtitle, children }) {
   return (
     <div className="page-heading">
       <div>

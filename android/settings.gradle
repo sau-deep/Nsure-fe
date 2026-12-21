@@ -5,5 +5,5 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-rootProject.name = "nsure-life"
+rootProject.name = "nsurely"
 include("app")

@@ -1,4 +1,4 @@
-// Nsure 07 regression tests (NS-20, NS-32): what the premium confirmation shows and sends. The server enforces the
+// nsurely 07 regression tests (NS-20, NS-32): what the premium confirmation shows and sends. The server enforces the
 // same rules (idempotency, unique reference, mandate, advance limit); the screen confirms before it sends, sends
 // one key per confirmation and never defaults a debit-order policy to Orange Money.
 import { test } from "node:test";

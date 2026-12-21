@@ -1,4 +1,4 @@
-// Nsure 02 (NS-02, NS-04, NS-05, NS-06, NS-07, NS-08): what the product studio and the release drawer show and
+// nsurely 02 (NS-02, NS-04, NS-05, NS-06, NS-07, NS-08): what the product studio and the release drawer show and
 // offer. The server decides: it checks product/plan/rate table and cover basis on save, keeps one content version per
 // content (lifecycle steps do not change it), and answers the checklist with the stage, what is still missing, and
 // which actions this user may take (`permittedActions`) with the reasons for the others (`blockedActions`). These

@@ -1,4 +1,4 @@
-// Nsure 06 regression tests: the new-business wizard's plan choice, price and submission (NS-17, NS-19). The server
+// nsurely 06 regression tests: the new-business wizard's plan choice, price and submission (NS-17, NS-19). The server
 // prices, stores and checks every quote; these keep the screen from crashing on a missing plan, showing a price for
 // another plan, or sending a price of its own.
 import test from "node:test";

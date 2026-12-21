@@ -1,4 +1,4 @@
-// Nsure 04 (NS-01, NS-12, NS-21, NS-22): what the Distribution screens show and send for commission rules, policy
+// nsurely 04 (NS-01, NS-12, NS-21, NS-22): what the Distribution screens show and send for commission rules, policy
 // assignments and commission statements. The server enforces every rule here (maker-checker, no back-dating,
 // channel eligibility, issuer/approver/payer separation, payment reference); the screen only offers what the
 // signed-in person may do and says why the rest waits for someone else.

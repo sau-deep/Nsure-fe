@@ -55,7 +55,7 @@ export function Dialog({
       onCancel={(event) => {
         event.preventDefault();
         // An open Select owns Escape until it closes.
-        if (document.querySelector("[data-nsure-select-popup]")) return;
+        if (document.querySelector("[data-nsurely-select-popup]")) return;
         onClose?.();
       }}
       onMouseDown={(event) => {

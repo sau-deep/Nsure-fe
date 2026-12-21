@@ -17,17 +17,17 @@ import {
 
 // Access administration: roles, the permission vocabulary, users and claim approval limits. The page opens with any
 // of READ_ROLE, READ_USER or READ_PERMISSION, and each tab and action shows only with the code its endpoint checks
-// (nsure-be ApiAccessRules). A write may come back 202 AWAITING_APPROVAL when maker-checker applies: it is then
+// (nsurely-be ApiAccessRules). A write may come back 202 AWAITING_APPROVAL when maker-checker applies: it is then
 // waiting for a second person, not failed.
 
-// Identity changes always need a second person (Nsure Life NS-UX-004): their checker cannot be switched off. Creating
+// Identity changes always need a second person (nsurely NS-UX-004): their checker cannot be switched off. Creating
 // or deleting a user who has access is one of them (D-03); a login with no access is applied at once.
 const FOUR_EYES_LOCKED = new Set(["CREATE_USER", "UPDATE_USER", "DELETE_USER", "UPDATE_ROLE", "PERMISSIONS_ROLE"]);
 
 // The Super Admin role keeps these so a mistaken edit cannot lock every administrator out of role grants.
 const ADMIN_LIFELINE = new Set(["PERMISSIONS_ROLE", "CHECKER_PERMISSIONS_ROLE"]);
 
-// Break-glass codes: held by no role, given only as time-limited emergency access (Nsure Life NS-SH11-003).
+// Break-glass codes: held by no role, given only as time-limited emergency access (nsurely NS-SH11-003).
 const BREAK_GLASS = [
   ["UPDATE_CONTROL", "Change an operational control"],
   ["OVERRIDE_CLAIM_FOUR_EYES", "Approve a claim you assessed (four-eyes override)"],
@@ -634,7 +634,7 @@ function describeCommand(command) {
 
 /**
  * The maker-checker inbox. Changes to users and roles wait here for a second person holding CHECKER_<code>; nobody
- * approves their own change, the administrator included (Nsure Life NS-UX-004).
+ * approves their own change, the administrator included (nsurely NS-UX-004).
  */
 /**
  * Append-only audit evidence (NS-SH11-005): decisions, approvals, sign-ins, sensitive downloads and exports, each
@@ -869,7 +869,7 @@ function ApprovalsPanel({ pending, users, profile, busy, decide }) {
 const checkerCode = (command) => "CHECKER_" + command.actionName + "_" + command.entityName;
 
 /**
- * Emergency access (Nsure Life NS-SH11-003): a break-glass code for one person, for at most eight hours, with a
+ * Emergency access (nsurely NS-SH11-003): a break-glass code for one person, for at most eight hours, with a
  * written reason. Granting alerts everyone who holds READ_AUDIT; once it ends, someone other than the granter and the
  * holder reviews it.
  */

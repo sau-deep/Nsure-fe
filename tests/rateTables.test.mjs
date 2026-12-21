@@ -1,4 +1,4 @@
-// Nsure 03 regression tests (NS-09, NS-10, NS-11): what the rate table screens offer. The server enforces the same
+// nsurely 03 regression tests (NS-09, NS-10, NS-11): what the rate table screens offer. The server enforces the same
 // rules; the screen only shows what the server allows and never sends a typed notice date.
 import { test } from "node:test";
 import assert from "node:assert/strict";

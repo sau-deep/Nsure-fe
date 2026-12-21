@@ -285,7 +285,7 @@ const navGroups = [
     ],
   },
 ];
-const NAV_OPEN_KEY = "nsure-nav-open";
+const NAV_OPEN_KEY = "nsurely-nav-open";
 /** §09-APPLICATION: states an application can still be issued from (Issued, Declined, Withdrawn, Expired are final). */
 const OPEN_APPLICATION = ["Draft", "Under review", "Evidence needed", "Offered", "Postponed", "Ready to issue"];
 function Icon({ name, small = false, ...props }) {
@@ -398,7 +398,7 @@ function downloadCSV(filename, rows) {
 }
 function Modal({ title, onClose, children, wide = false }) {
   return (
-    <Dialog title={title} eyebrow="Nsure" onClose={onClose} size={wide ? "lg" : "md"}>
+    <Dialog title={title} eyebrow="nsurely" onClose={onClose} size={wide ? "lg" : "md"}>
       {children}
     </Dialog>
   );
@@ -468,8 +468,8 @@ function Login({ onLogin, initialAudience = "customer", onAudienceChange }) {
         <div className="brand">
           <img
             className="brand-logo"
-            src="/brand/nsure-life-logo-light.svg"
-            alt="Nsure Life"
+            src="/brand/nsurely-logo-light.svg"
+            alt="nsurely"
           />
         </div>
         <div className="login-story-content">
@@ -512,11 +512,11 @@ function Login({ onLogin, initialAudience = "customer", onAudienceChange }) {
             </div>
           </div>
         </div>
-        <p className="login-note">Nsure © 2026</p>
+        <p className="login-note">nsurely © 2026</p>
       </section>
       <section className="login-card">
         <div className="login-form">
-          <a className="login-home-link" href="#/home">← Back to Nsure</a>
+          <a className="login-home-link" href="#/home">← Back to nsurely</a>
           <div className="login-switch" aria-label="Sign-in type">
             <button
               type="button"
@@ -558,7 +558,7 @@ function Login({ onLogin, initialAudience = "customer", onAudienceChange }) {
                 if (pending) {
                   // The server checks the code; a wrong, expired or used code is refused there.
                   const next = await verifySignInCode(pending.challenge, code.trim());
-                  sessionStorage.setItem("nsure-session", JSON.stringify(next));
+                  sessionStorage.setItem("nsurely-session", JSON.stringify(next));
                   onLogin(next);
                   return;
                 }
@@ -586,7 +586,7 @@ function Login({ onLogin, initialAudience = "customer", onAudienceChange }) {
                   setError("This is a customer account. Choose Customer above to sign in to the customer portal.");
                   return;
                 }
-                sessionStorage.setItem("nsure-session", JSON.stringify(opened));
+                sessionStorage.setItem("nsurely-session", JSON.stringify(opened));
                 onLogin(opened);
               } catch (err) {
                 setError(!pending && err.status === 401 ? "Username or password is incorrect." : err.message);
@@ -671,7 +671,7 @@ function Login({ onLogin, initialAudience = "customer", onAudienceChange }) {
           )}
           {customerLogin && (
             <p className="signup-link">
-              New to Nsure? <a href="#/signup">Create an account</a>
+              New to nsurely? <a href="#/signup">Create an account</a>
             </p>
           )}
           {customerLogin && !pending && <PasswordRecovery />}
@@ -680,7 +680,7 @@ function Login({ onLogin, initialAudience = "customer", onAudienceChange }) {
             <p>
               <strong>Your sign-in is protected.</strong>
               <br />
-              Sign-in uses your Nsure account. Records are loaded from the database.
+              Sign-in uses your nsurely account. Records are loaded from the database.
             </p>
           </div>
           <p className="login-note">Made for people who care for people.</p>
@@ -795,10 +795,10 @@ export default function App() {
   const insurer = useInsurer();
   const [session, setSession] = useState(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem("nsure-session") || "null");
+      const saved = JSON.parse(sessionStorage.getItem("nsurely-session") || "null");
       // A session saved before tokens held the password: drop it, so the password leaves browser storage.
       if (saved && !saved.token) {
-        sessionStorage.removeItem("nsure-session");
+        sessionStorage.removeItem("nsurely-session");
         return null;
       }
       return saved;
@@ -883,7 +883,7 @@ export default function App() {
   const close = React.useCallback(() => setModal(null), []);
   const logout = () => {
     closeSession(session);
-    sessionStorage.removeItem("nsure-session");
+    sessionStorage.removeItem("nsurely-session");
     setSession(null);
     setProfile(null);
     setShop(null);
@@ -897,7 +897,7 @@ export default function App() {
   useEffect(() => {
     if (!session) return undefined;
     return setUnauthorizedHandler(() => {
-      if (!sessionStorage.getItem("nsure-session")) return;
+      if (!sessionStorage.getItem("nsurely-session")) return;
       notify("Your sign-in is no longer valid. Please sign in again.", "info");
       logout();
     });
@@ -1319,7 +1319,7 @@ export default function App() {
         <section className="hero">
           <div className="hero-copy">
             <span className="eyebrow">
-              <Icon name="Sparkles" small /> NSURE INTELLIGENCE
+              <Icon name="Sparkles" small /> NSURELY INTELLIGENCE
             </span>
             <h2>
               A little intelligence.
@@ -1980,7 +1980,7 @@ export default function App() {
             <div className="detail-grid">
               <div className="detail-item">
                 <small>Workspace</small>
-                <strong>Nsure Life</strong>
+                <strong>nsurely</strong>
               </div>
               <div className="detail-item">
                 <small>Currency</small>
@@ -2120,8 +2120,8 @@ export default function App() {
         >
           <img
             className="brand-logo"
-            src="/brand/nsure-life-logo-light.svg"
-            alt="Nsure Life"
+            src="/brand/nsurely-logo-light.svg"
+            alt="nsurely"
           />
         </a>
         <div className="workspace-label">
@@ -2129,7 +2129,7 @@ export default function App() {
             {(insurer?.displayName || "N").slice(0, 1)}
           </span>
           <div>
-            <strong>{insurer?.displayName || "Nsure workspace"}</strong>
+            <strong>{insurer?.displayName || "nsurely workspace"}</strong>
             <small title={insurer ? "Installation for insurer " + insurer.insurerCode : undefined}>
               {insurer ? environmentLabel(insurer.environment) + " · " + insurer.currency : "Operations team"}
             </small>
@@ -2329,7 +2329,7 @@ export default function App() {
             </button>
           </div>
         </header>
-        {/* Emergency access (Nsure Life NS-SH11-003): the holder always sees what they hold and until when. */}
+        {/* Emergency access (nsurely NS-SH11-003): the holder always sees what they hold and until when. */}
         {profile?.emergencyAccess?.length > 0 && (
           <div className="notice emergency-banner" role="status">
             <Icon name="ShieldAlert" />
@@ -2440,7 +2440,7 @@ export default function App() {
           )}
           <footer className="page-footer">
             <span>
-              Thoughtfully connected. <strong>Nsure.</strong>
+              Thoughtfully connected. <strong>nsurely.</strong>
             </span>
           </footer>
         </AnimatedWorkspace>
@@ -2466,7 +2466,7 @@ export default function App() {
                           ? "Refresh this workspace?"
                           : modal.type === "command"
                             ? "Your workspace, one shortcut away."
-                            : "Nsure"
+                            : "nsurely"
           }
           onClose={close}
         >
@@ -4159,7 +4159,7 @@ function CustomerSignup({ onLogin }) {
       });
       const session = await openSession(created.data.loginUsername, details.password);
       await request(session, "/me");
-      sessionStorage.setItem("nsure-session", JSON.stringify(session));
+      sessionStorage.setItem("nsurely-session", JSON.stringify(session));
       onLogin(session);
     } catch (err) {
       setError(err.message);
@@ -4172,7 +4172,7 @@ function CustomerSignup({ onLogin }) {
     <div className="login-page">
       <section className="login-story">
         <div className="brand">
-          <img className="brand-logo" src="/brand/nsure-life-logo-light.svg" alt="Nsure Life" />
+          <img className="brand-logo" src="/brand/nsurely-logo-light.svg" alt="nsurely" />
         </div>
         <div className="login-story-content">
           <span className="demo-pill">Customer sign-up</span>
@@ -4184,7 +4184,7 @@ function CustomerSignup({ onLogin }) {
           <p>Tell us who you are, confirm your phone with a one-time code, and you are in.</p>
           <img className="login-photo" src="/products/term-life.jpg" alt="A family together at home" />
         </div>
-        <p className="login-note">Nsure © 2026</p>
+        <p className="login-note">nsurely © 2026</p>
       </section>
       <section className="login-card">
         <div className="login-form signup-form">
@@ -4368,7 +4368,7 @@ function PortalActivation({ token }) {
     <div className="login-page">
       <section className="login-story">
         <div className="brand">
-          <img className="brand-logo" src="/brand/nsure-life-logo-light.svg" alt="Nsure Life" />
+          <img className="brand-logo" src="/brand/nsurely-logo-light.svg" alt="nsurely" />
         </div>
         <div className="login-story-content">
           <span className="demo-pill">Customer portal</span>
@@ -4379,7 +4379,7 @@ function PortalActivation({ token }) {
           </h1>
           <p>Our team never chooses or asks for your password.</p>
         </div>
-        <p className="login-note">Nsure © 2026</p>
+        <p className="login-note">nsurely © 2026</p>
       </section>
       <section className="login-card">
         <div className="login-form">

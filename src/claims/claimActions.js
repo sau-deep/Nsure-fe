@@ -1,4 +1,4 @@
-// Nsure 09 (NS-23 to NS-26): what the claim screen offers the signed-in person. The server decides and enforces all of
+// nsurely 09 (NS-23 to NS-26): what the claim screen offers the signed-in person. The server decides and enforces all of
 // it (ClaimWorkflow.blockedFor / actionsFor); these helpers only read its answer (claim.authority) so the screen never
 // offers an action the server would refuse, and say why an action is closed before anyone clicks it.
 

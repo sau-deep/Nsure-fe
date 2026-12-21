@@ -1,18 +1,18 @@
 // Shared set-up for the browser smoke checks (scripts/*-smoke.cjs and smoke.cjs).
 //
-// They drive the real app: start the backend (nsure-be, port 8091, demo data) and `npm run dev` (port 5180) first.
-// Environment: NSURE_BASE_URL (default http://127.0.0.1:5180), NSURE_SCREENSHOT_DIR (an existing directory, default
+// They drive the real app: start the backend (nsurely-be, port 8091, demo data) and `npm run dev` (port 5180) first.
+// Environment: NSURELY_BASE_URL (default http://127.0.0.1:5180), NSURELY_SCREENSHOT_DIR (an existing directory, default
 // the OS temp directory), PLAYWRIGHT_CHANNEL (default "chrome"; set it to "chromium" for Playwright's own browser),
-// NSURE_PASSWORD (default "password", the demo password) and NSURE_ONE_TIME_CODE (only needed when the backend does
+// NSURELY_PASSWORD (default "password", the demo password) and NSURELY_ONE_TIME_CODE (only needed when the backend does
 // not show a demo code on the sign-in screen).
 const { chromium, expect } = require("@playwright/test");
 const assert = require("node:assert/strict");
 const os = require("node:os");
 const path = require("node:path");
 
-const BASE = (process.env.NSURE_BASE_URL || "http://127.0.0.1:5180").replace(/\/+$/, "");
-const OUT = process.env.NSURE_SCREENSHOT_DIR || os.tmpdir();
-const PASSWORD = process.env.NSURE_PASSWORD || "password";
+const BASE = (process.env.NSURELY_BASE_URL || "http://127.0.0.1:5180").replace(/\/+$/, "");
+const OUT = process.env.NSURELY_SCREENSHOT_DIR || os.tmpdir();
+const PASSWORD = process.env.NSURELY_PASSWORD || "password";
 
 async function launch() {
   return chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || "chrome", headless: true });
@@ -28,7 +28,7 @@ async function openPage(browser, options = {}) {
 
 /**
  * Staff (or partner) sign-in as the app does it: username and password on the Admin sign-in, then the one-time code.
- * A dev or demo backend shows its code on the screen ("Use the code 123456"); any other needs NSURE_ONE_TIME_CODE.
+ * A dev or demo backend shows its code on the screen ("Use the code 123456"); any other needs NSURELY_ONE_TIME_CODE.
  */
 async function signInStaff(page, username = "admin", password = PASSWORD) {
   await page.goto(BASE + "/#/login/admin");
@@ -39,8 +39,8 @@ async function signInStaff(page, username = "admin", password = PASSWORD) {
   const codeInput = page.locator('input[autocomplete="one-time-code"]');
   await expect(codeInput, "the one-time code step (is the backend running?)").toBeVisible({ timeout: 15000 });
   const shown = page.locator(".login-hint strong");
-  const code = process.env.NSURE_ONE_TIME_CODE || ((await shown.count()) ? (await shown.first().textContent()).trim() : "");
-  assert.match(code, /^\d{6}$/, "No demo code on screen: set NSURE_ONE_TIME_CODE to the code that was sent");
+  const code = process.env.NSURELY_ONE_TIME_CODE || ((await shown.count()) ? (await shown.first().textContent()).trim() : "");
+  assert.match(code, /^\d{6}$/, "No demo code on screen: set NSURELY_ONE_TIME_CODE to the code that was sent");
   await codeInput.fill(code);
   await page.getByRole("button", { name: "Verify and enter" }).click();
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible({ timeout: 15000 });

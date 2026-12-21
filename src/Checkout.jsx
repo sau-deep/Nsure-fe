@@ -87,7 +87,7 @@ export function useDeclarationLock(session, enabled) {
  * remembers it (it survives the trip to the card provider); a payment refused for a missing declaration clears it.
  */
 export function useDeclaredPolicies(customerId) {
-  const key = "nsure-declared-" + (customerId || "");
+  const key = "nsurely-declared-" + (customerId || "");
   const [refs, setRefs] = useState([]);
   useEffect(() => {
     try {

@@ -1,6 +1,6 @@
 // Staff portfolio scope (NS-SH11-002): a desk user sees no customers, policies or claims until a portfolio row is
 // recorded for them. A row of kind ALL is the whole book; any narrower row (customer, policy, product, intermediary,
-// scheme) replaces ALL. A super administrator always sees the book. The server (nsure-be PortfolioScope) decides
+// scheme) replaces ALL. A super administrator always sees the book. The server (nsurely-be PortfolioScope) decides
 // what each user sees; these helpers only describe it and check a new row before it is sent.
 
 export const SCOPE_KINDS = [

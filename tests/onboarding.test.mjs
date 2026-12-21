@@ -1,4 +1,4 @@
-// Nsure 05 regression tests (NS-14, NS-15): what the onboarding screens offer. The server enforces the same rules.
+// nsurely 05 regression tests (NS-14, NS-15): what the onboarding screens offer. The server enforces the same rules.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {

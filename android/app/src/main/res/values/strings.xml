@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nsure Life</string>
-    <string name="pwa_url">http://127.0.0.1:5173/</string>
+    <string name="app_name">nsurely</string>
+    <string name="pwa_url">https://nsurely.diva-it.in/</string>
 </resources>

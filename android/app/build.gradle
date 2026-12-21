@@ -3,10 +3,10 @@ plugins {
 }
 
 android {
-    namespace "bw.co.nsure.life"
+    namespace "bw.co.nsurely.life"
     compileSdk 35
     defaultConfig {
-        applicationId "bw.co.nsure.life"
+        applicationId "bw.co.nsurely.life"
         minSdk 26
         targetSdk 35
         versionCode 1

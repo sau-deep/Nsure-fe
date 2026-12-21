@@ -29,7 +29,7 @@ const EVENT_FIELDS = {
   PolicyIssued: ["policyRef", "customerName", "product", "sumAssured", "premium"],
   PremiumReceived: ["policyRef", "customerName", "product", "amount", "method", "receiptRef"],
   ClaimPaid: ["claimRef", "policyRef", "customerName", "product", "amount", "payoutRef"],
-  // Kept in step with nsure-be MergeFields: every event a template can be written for.
+  // Kept in step with nsurely-be MergeFields: every event a template can be written for.
   ClaimReceived: ["claimRef", "policyRef", "customerName", "product", "amount"],
   ClaimApproved: ["claimRef", "policyRef", "customerName", "product", "amount"],
   ClaimRejected: ["claimRef", "policyRef", "customerName", "product", "amount", "reason"],

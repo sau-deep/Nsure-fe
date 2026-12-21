@@ -2,7 +2,7 @@ import { can } from "./ui/workspace";
 
 // The one access map of the staff workspace (spec 04 A-9: a page and its endpoint gate on the same capability).
 // The sidebar, the router, the ⌘K palette and the landing page all read it, and each code is the one the page's own
-// GET endpoint checks (nsure-be ApiAccessRules), so a page shows exactly when its data can load and a typed URL never
+// GET endpoint checks (nsurely-be ApiAccessRules), so a page shows exactly when its data can load and a typed URL never
 // renders a page the user cannot use. Holding any one listed code opens the page; an empty list means any staff user.
 // The order is the sidebar's, and the landing page is the first one the user may open.
 export const PAGE_ACCESS = {

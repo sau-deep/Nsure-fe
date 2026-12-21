@@ -1,4 +1,4 @@
-// Nsure 04 (NS-01, NS-12, NS-21, NS-22): what the Distribution screens offer and send for commission rules,
+// nsurely 04 (NS-01, NS-12, NS-21, NS-22): what the Distribution screens offer and send for commission rules,
 // channel exceptions and commission payments. The server enforces the same rules; these keep the screen honest.
 import { test } from "node:test";
 import assert from "node:assert/strict";

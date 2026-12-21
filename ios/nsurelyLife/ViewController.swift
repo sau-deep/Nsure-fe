@@ -8,7 +8,7 @@ class ViewController: UIViewController {
         let web = WKWebView(frame: view.bounds)
         web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(web)
-        if let url = URL(string: "http://127.0.0.1:5173/") {
+        if let url = URL(string: "https://nsurely.diva-it.in/") {
             web.load(URLRequest(url: url))
         }
     }
