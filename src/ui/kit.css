@@ -597,7 +597,7 @@ th[aria-sort="descending"] .nk-sort .icon {
 
 /* ── dark theme touch-ups the automatic palette cannot infer ──────────────────────────────── */
 
-/* The sidebar is dark green in both themes; its light-dark() colours were designed for that surface. */
+/* The sidebar is navy in both themes; its light-dark() colours were designed for that surface. */
 .sidebar {
   color-scheme: light;
 }
@@ -610,16 +610,16 @@ th[aria-sort="descending"] .nk-sort .icon {
   scrollbar-color: oklch(0.38 0.01 150) transparent;
 }
 :root[data-theme="dark"] .sidebar {
-  background-color: #11302a;
+  background-color: #0a1523;
 }
 :root[data-theme="dark"] .btn.secondary:hover,
 :root[data-theme="dark"] .icon-btn:hover,
 :root[data-theme="dark"] .filter-tab:hover {
-  background: oklch(0.29 0.01 150);
+  background: var(--nk-accent-soft);
 }
 :root[data-theme="dark"] .data-table tbody tr:hover td,
 :root[data-theme="dark"] .ws-clickable:hover td {
-  background: oklch(0.255 0.008 150);
+  background: var(--nk-surface-2);
 }
 :root[data-theme="dark"] .panel,
 :root[data-theme="dark"] .stat-card {
@@ -627,9 +627,6 @@ th[aria-sort="descending"] .nk-sort .icon {
 }
 :root[data-theme="dark"] .notification > i {
   background: oklch(0.85 0.14 125);
-}
-:root[data-theme="dark"] img.brand-logo {
-  filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,9 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/source-serif-4/standard.css";
+import "@fontsource-variable/source-serif-4/standard-italic.css";
 import "./styles.css";
 import "./ui/kit.css";
 import "./ui/navigation.css";

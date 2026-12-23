@@ -1,36 +1,3 @@
-.config-banner {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  padding: 25px 28px;
-  background: linear-gradient(110deg, light-dark(#edf2e3, oklch(0.211 0.014 122)), light-dark(#f0f1ea, oklch(0.21 0.007 113)) 70%, light-dark(#e7eee0, oklch(0.218 0.014 129)));
-  border: 1px solid light-dark(#e1e8d8, oklch(0.333 0.014 126));
-  border-radius: 14px;
-  margin-bottom: 24px;
-}
-.config-banner-icon {
-  width: 62px;
-  height: 62px;
-  border-radius: 18px;
-  display: grid;
-  place-items: center;
-  background: light-dark(#dce8c9, oklch(0.232 0.03 125));
-  color: light-dark(#31452b, oklch(0.86 0.079 138));
-  flex-shrink: 0;
-  transform: rotate(-5deg);
-}
-.config-banner h2 {
-  font-size: 20px;
-}
-.config-banner p {
-  margin-top: 6px;
-  font-size: 13px;
-}
-.config-banner > .badge {
-  margin-left: auto;
-  flex-shrink: 0;
-  gap: 5px;
-}
 .config-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -539,9 +506,6 @@
   .config-preview-price {
     grid-column: 2;
   }
-  .config-banner > .badge {
-    display: none;
-  }
   .config-benefits {
     grid-template-columns: 1fr;
   }
@@ -554,20 +518,6 @@
   }
 }
 @media (max-width: 760px) {
-  .config-banner {
-    padding: 20px;
-    gap: 15px;
-  }
-  .config-banner h2 {
-    font-size: 17px;
-  }
-  .config-banner p {
-    font-size: 13px;
-  }
-  .config-banner-icon {
-    width: 47px;
-    height: 47px;
-  }
   .config-stats {
     grid-template-columns: 1fr 1fr;
   }

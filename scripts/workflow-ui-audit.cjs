@@ -46,10 +46,13 @@ async function capture(page, name) {
   if (issue.overflow || issue.dialogs.length)
     report.failures.push(name + ": overflow");
   if (issue.small.length) report.failures.push(name + ": form text below 14px");
-  await page.screenshot({
-    path: out + "/" + slug(name) + ".png",
-    animations: "disabled",
-  });
+  if (issue.overflow || issue.dialogs.length || issue.small.length ||
+      process.env.NSURELY_AUDIT_SHOTS !== "failures") {
+    await page.screenshot({
+      path: out + "/" + slug(name) + ".png",
+      animations: "disabled",
+    });
+  }
   fs.writeFileSync(out + "/audit.json", JSON.stringify(report, null, 2));
 }
 async function variants(page, name) {
@@ -239,6 +242,12 @@ async function main() {
     await customer.locator('form button[type="submit"]').click();
     await expect(customer.locator(".customer-shell")).toBeVisible();
     await variants(customer, "customer-portal");
+    const assistant = customer.getByRole("button", { name: "Ask the assistant" });
+    await assistant.click();
+    await expect(customer.getByRole("textbox", { name: "Your question" })).toBeFocused();
+    await variants(customer, "customer-assistant");
+    await customer.keyboard.press("Escape");
+    await expect(assistant).toBeFocused();
     if (await customer.locator(".customer-policy-toggle").count()) {
       await customer.locator(".customer-policy-toggle").click();
       await variants(customer, "customer-policies");

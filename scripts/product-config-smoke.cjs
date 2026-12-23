@@ -6,7 +6,7 @@ const { assertFits, assertNoErrors, expect, goTo, openPage, run, screenshot, sig
 run("product studio: list, filters, search, wizard validation, discard without saving, phone layout", async (browser) => {
   const page = await openPage(browser);
   await signInStaff(page, "admin");
-  await goTo(page, "product-config", "A little configuration. A lot of possibility.");
+  await goTo(page, "product-config", "Product studio");
   await expect(page.getByRole("heading", { name: "Your product configurations" })).toBeVisible();
 
   // Filters and search narrow the list.
@@ -20,7 +20,7 @@ run("product studio: list, filters, search, wizard validation, discard without s
 
   // The wizard checks the essentials before it moves on.
   await page.getByRole("button", { name: "Create product", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Let’s bring your next product to life." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Create product" })).toBeVisible();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page.getByRole("alert").getByText("Give your product a name.")).toBeVisible();
   await page.getByLabel("Product name", { exact: true }).fill("Smoke check product");
@@ -33,7 +33,7 @@ run("product studio: list, filters, search, wizard validation, discard without s
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.getByText("Leave the editor?")).toBeVisible();
   await page.getByRole("button", { name: "Discard changes", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "A little configuration. A lot of possibility." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Product studio" })).toBeVisible();
   await search.fill("Smoke check product");
   await expect(page.getByText("Smoke check product")).toHaveCount(0);
   await assertFits(page, 390, "Product studio");

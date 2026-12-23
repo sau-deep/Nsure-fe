@@ -12,12 +12,14 @@ import {
   Menu,
   X,
   Check,
-  Layers3,
+  ArrowDown,
+  UserRound,
   Users,
   Infinity as InfinityIcon,
   Landmark,
 } from "lucide-react";
 import { createScope, createTimeline, stagger } from "animejs";
+import Wordmark from "./ui/Wordmark";
 import { request } from "./api";
 import { useCalmMotion } from "./ui/animated";
 import "./landing.css";
@@ -32,15 +34,18 @@ const needIcons = {
   Landmark,
   ShieldCheck,
 };
-const tones = ["sage", "peach", "lilac"];
 
 // The landing cards are the products with a featured_order; the rest are named below the cards.
 function splitFeatured(products) {
   const featured = products
     .filter((product) => product.featuredOrder != null)
     .sort((a, b) => a.featuredOrder - b.featuredOrder);
-  if (!featured.length) return { featured: products.slice(0, 3), others: products.slice(3) };
-  return { featured, others: products.filter((product) => product.featuredOrder == null) };
+  if (!featured.length)
+    return { featured: products.slice(0, 3), others: products.slice(3) };
+  return {
+    featured,
+    others: products.filter((product) => product.featuredOrder == null),
+  };
 }
 
 function listNames(names) {
@@ -55,7 +60,7 @@ const questions = [
   ],
   [
     "I’m already a customer. Where do I sign in?",
-    "Choose Customer login at the top of this page. Use the username and password provided when your customer account was created. Your portal brings together the cover available to you and your existing policies.",
+    "Choose Customer login at the top of this page. Use your username and the password you chose when you set up your account. Your portal brings together the cover available to you and your existing policies.",
   ],
   [
     "What do I need before I can buy cover?",
@@ -63,36 +68,36 @@ const questions = [
   ],
   [
     "Where can the nsurely team access the workspace?",
-    "Choose Admin login at the top of the page. The operations workspace uses your staff account; customers should use Customer login.",
+    "Choose Admin login at the top of the page. The operations workspace uses your staff account. Customers should use Customer login.",
   ],
 ];
 
 function Brand() {
   return (
     <a className="lp-brand" href="#/home" aria-label="nsurely home">
-      <img className="lp-brand-logo" src="/brand/nsurely-logo.svg" alt="nsurely" />
+      <Wordmark />
     </a>
   );
 }
 
-function CoverCard({ item, number, tone }) {
-  const [flipped, setFlipped] = useState(false);
+function CoverCard({ item, flipped, setFlipped }) {
   const frontAction = useRef(null);
   const backAction = useRef(null);
-  const hasFlipped = useRef(false);
+  const returnFocus = useRef(false);
   useEffect(() => {
     if (flipped) {
-      hasFlipped.current = true;
+      returnFocus.current = false;
       backAction.current?.focus({ preventScroll: true });
-    } else if (hasFlipped.current)
+    } else if (returnFocus.current)
       frontAction.current?.focus({ preventScroll: true });
   }, [flipped]);
   const Icon = needIcons[item.icon] || ShieldCheck;
   const headline = (item.tagline || item.highlight || item.name).split("\n");
   return (
     <article
+      id={"cover-" + encodeURIComponent(item.name)}
       aria-label={item.name}
-      className={`lp-flip-card ${tone} ${flipped ? "is-flipped" : ""}`}
+      className={`lp-flip-card ${flipped ? "is-flipped" : ""}`}
     >
       <div className="lp-flip-inner">
         <div
@@ -105,9 +110,6 @@ function CoverCard({ item, number, tone }) {
               <Icon size={17} />
               {item.name}
             </span>
-            <span className="lp-card-number">
-              {String(number).padStart(2, "0")}
-            </span>
           </div>
           <h3>
             {headline.map((line, i) => (
@@ -118,13 +120,17 @@ function CoverCard({ item, number, tone }) {
             ))}
           </h3>
           <div className="lp-card-image">
-            {item.image && (
+            {item.image ? (
               <img
                 src={item.image}
                 alt=""
                 loading="lazy"
                 style={{ objectPosition: item.imageFocus || "center" }}
               />
+            ) : (
+              <div className="product-fallback" aria-hidden="true">
+                <Icon size={52} />
+              </div>
             )}
           </div>
           <button
@@ -150,8 +156,9 @@ function CoverCard({ item, number, tone }) {
           inert={!flipped ? true : undefined}
           aria-hidden={!flipped}
         >
-          {item.highlight && <span className="lp-kicker">{item.highlight}</span>}
-          <Icon size={34} strokeWidth={1.3} />
+          {item.highlight && (
+            <span className="lp-kicker">{item.highlight}</span>
+          )}
           <h3>{item.name}</h3>
           <p>{item.summary}</p>
           <ul>
@@ -175,7 +182,10 @@ function CoverCard({ item, number, tone }) {
           </a>
           <button
             className="lp-text-button"
-            onClick={() => setFlipped(false)}
+            onClick={() => {
+              returnFocus.current = true;
+              setFlipped(false);
+            }}
             aria-label={`Back to ${item.name}`}
           >
             <ArrowLeft size={16} /> Back to cover
@@ -196,6 +206,7 @@ function CoverPlaceholder() {
 
 export default function LandingPage({ section = "home" }) {
   const root = useRef(null);
+  const [selected, setSelected] = useState(null);
   const [menu, setMenu] = useState(false);
   const [openQuestion, setOpenQuestion] = useState(0);
   const calm = useCalmMotion();
@@ -216,26 +227,14 @@ export default function LandingPage({ section = "home" }) {
   useEffect(() => {
     if (calm) return;
     const scope = createScope({ root }).add(() => {
-      createTimeline({ defaults: { ease: "out(3)", duration: 850 } })
-        .add(".lp-hero-reveal", {
-          opacity: { from: 0, to: 1 },
-          y: { from: 22, to: 0 },
-          delay: stagger(100),
-        })
-        .add(
-          ".lp-hero-visual",
-          {
-            opacity: { from: 0, to: 1 },
-            y: { from: 30, to: 0 },
-            scale: { from: 0.97, to: 1 },
-          },
-          180,
-        )
-        .add(
-          ".lp-float-note",
-          { opacity: { from: 0, to: 1 }, x: { from: -20, to: 0 } },
-          650,
-        );
+      createTimeline({ defaults: { ease: "out(3)", duration: 580 } }).add(
+        ".lp-hero-reveal",
+        {
+          opacity: { from: 0.25, to: 1 },
+          y: { from: 14, to: 0 },
+          delay: stagger(75),
+        },
+      );
     });
     return () => scope.revert();
   }, [calm]);
@@ -315,14 +314,17 @@ export default function LandingPage({ section = "home" }) {
               <a href="#/questions">Good to know</a>
             </div>
             <div className="lp-nav-actions">
-              <a className="lp-button lp-button-dark lp-login" href="#/login/admin">
-                Admin login <ArrowUpRight size={16} />
+              <a
+                className="lp-button lp-button-dark lp-login"
+                href="#/login/admin"
+              >
+                <UserRound size={17} /> Admin login
               </a>
               <a
                 className="lp-button lp-button-dark lp-login"
                 href="#/login/customer"
               >
-                Customer login <ArrowUpRight size={16} />
+                Customer login <ArrowUpRight size={17} />
               </a>
             </div>
           </nav>
@@ -330,133 +332,84 @@ export default function LandingPage({ section = "home" }) {
       </header>
 
       <main id="lp-main" tabIndex={-1}>
-        <section className="lp-hero lp-container">
-          <div className="lp-hero-copy">
-            <div className="lp-kicker lp-hero-reveal">
-              <span className="lp-small-line" /> INSURANCE, WITH PEOPLE AT HEART
-            </div>
-            <h1 className="lp-hero-reveal">
-              Life happens.
-              <br />
-              Let’s make
-              <br />
-              <em>room for it.</em>
-              <span className="lp-heading-spark" aria-hidden="true">
-                ✳
-              </span>
-            </h1>
-            <p className="lp-hero-reveal lp-hero-description">
-              For the everyday moments. And the unexpected ones.
-              <br className="lp-desktop-break" /> Discover cover that puts you
-              and the people you love first.
-            </p>
-            <div className="lp-hero-actions lp-hero-reveal">
-              <a className="lp-button lp-button-dark" href="#/cover">
-                Find your cover <ArrowUpRight size={18} />
-              </a>
-              <a className="lp-button lp-button-plain" href="#/how-it-works">
-                A simpler way to insure <ArrowRight size={17} />
-              </a>
-            </div>
-            <div className="lp-hero-foot lp-hero-reveal">
-              <ShieldCheck size={18} />
-              <span>Thoughtful protection. A little more peace of mind.</span>
+        <section className="lp-hero" data-enter="">
+          <div className="lp-hero-visual">
+            <img src="/brand/family.jpg" alt="" fetchPriority="high" />
+            <div className="lp-container">
+              <div className="lp-hero-copy">
+                <h1 className="lp-hero-reveal">
+                  Life happens.
+                  <br />
+                  <em>Live it fully.</em>
+                </h1>
+                <p className="lp-hero-reveal lp-hero-description">
+                  Find insurance that fits your life, from protecting your
+                  family’s future to covering a hospital stay.
+                </p>
+                <div className="lp-hero-actions lp-hero-reveal">
+                  <a className="lp-button lp-button-sun" href="#/cover">
+                    Find your cover <ArrowRight size={20} />
+                  </a>
+                  <a
+                    className="lp-button lp-button-plain"
+                    href="#/how-it-works"
+                  >
+                    How it works <ArrowDown size={17} />
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
-          <div className="lp-hero-visual">
-            <div className="lp-photo-arch">
-              <img
-                src={featured[0]?.image || "/products/term-life.jpg"}
-                alt=""
-                fetchPriority="high"
-              />
-              <div className="lp-photo-caption">
-                <span>FOR ALL THAT MAKES LIFE, LIFE.</span>
-                <p>
-                  The little moments.
-                  <br />
-                  The whole world.
-                </p>
-              </div>
-            </div>
-            <div className="lp-orbit-stamp" aria-hidden="true">
-              <span>HERE FOR LIFE</span>
-              <Heart size={28} strokeWidth={1.4} />
-              <span>HERE FOR YOU</span>
-            </div>
-            <div className="lp-float-note">
-              <span className="lp-note-icon">
-                <ShieldCheck size={25} strokeWidth={1.4} />
-              </span>
-              <div>
-                <strong>
-                  A little cover.
-                  <br />A world of care.
-                </strong>
-                <span>That’s the nsurely way.</span>
-              </div>
-              <span className="lp-note-dot" />
-            </div>
-            <div className="lp-life-label">
-              <span /> Built around real life
-            </div>
-            <div className="lp-geometry" aria-hidden="true">
-              <div className="lp-cube">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className="lp-cube">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className="lp-cube">
-                <i />
-                <i />
-                <i />
-              </div>
-            </div>
+          <div
+            className="lp-shortcuts lp-container"
+            role="group"
+            aria-label="Featured cover"
+          >
+            {featured.slice(0, 3).map((item) => {
+              const Icon = needIcons[item.icon] || ShieldCheck;
+              return (
+                <button
+                  key={item.name}
+                  onClick={() => {
+                    setSelected(item.name);
+                    const card = document.getElementById(
+                      "cover-" + encodeURIComponent(item.name),
+                    );
+                    card?.scrollIntoView({
+                      block: "center",
+                      behavior: calm ? "instant" : "smooth",
+                    });
+                    if (selected === item.name)
+                      card
+                        ?.querySelector(".lp-card-back a")
+                        ?.focus({ preventScroll: true });
+                  }}
+                >
+                  <Icon size={28} strokeWidth={1.55} />
+                  <span>
+                    {item.name}
+                    {item.premium && <small>{item.premium} / month</small>}
+                  </span>
+                  <ArrowUpRight size={19} />
+                </button>
+              );
+            })}
+            {products && !featured.length && (
+              <a href="#/login/customer">
+                See cover in your customer portal <ArrowRight size={18} />
+              </a>
+            )}
           </div>
         </section>
 
-        <div className="lp-values">
-          <div className="lp-container">
-            <span>
-              Life is full.
-              <br />
-              <strong>Let’s keep it that way.</strong>
-            </span>
-            <p>
-              <Heart strokeWidth={1.4} /> People before policies
-            </p>
-            <p>
-              <ShieldCheck strokeWidth={1.4} /> Cover with a purpose
-            </p>
-            <p>
-              <Layers3 strokeWidth={1.4} /> All together, in one place
-            </p>
-          </div>
-        </div>
-
         <section className="lp-cover lp-container" id="cover">
           <div className="lp-section-heading">
-            <div>
-              <span className="lp-kicker">
-                A LITTLE FORESIGHT. A LOT OF LOVE.
-              </span>
-              <h2>
-                Different lives.
-                <br />
-                <em>Thoughtful protection.</em>
-              </h2>
-            </div>
+            <h2>
+              Explore our <em>cover</em>
+            </h2>
             <p>
-              Whatever your next chapter looks like,
-              <br />
-              there’s a good place to start.
-              <br />
-              <span>Explore a card to find out more.</span>
+              Compare monthly premiums and see what each plan covers before you
+              apply.
             </p>
           </div>
           {products && !featured.length ? (
@@ -467,15 +420,17 @@ export default function LandingPage({ section = "home" }) {
           ) : (
             <div className="lp-cover-grid" aria-busy={!products}>
               {products
-                ? featured.map((item, i) => (
+                ? featured.map((item) => (
                     <CoverCard
                       key={item.name}
                       item={item}
-                      number={i + 1}
-                      tone={tones[i % tones.length]}
+                      flipped={selected === item.name}
+                      setFlipped={(open) =>
+                        setSelected(open ? item.name : null)
+                      }
                     />
                   ))
-                : tones.map((tone) => <CoverPlaceholder key={tone} />)}
+                : [0, 1, 2].map((key) => <CoverPlaceholder key={key} />)}
             </div>
           )}
           <div className="lp-cover-bottom">
@@ -483,8 +438,8 @@ export default function LandingPage({ section = "home" }) {
               {!products
                 ? null
                 : others.length
-                ? `Looking further ahead? Explore ${listNames(others.map((p) => p.name))} in your portal.`
-                : "Sign in to see all the cover available to your account."}
+                  ? `Your portal also lists ${listNames(others.map((p) => p.name))}.`
+                  : "Sign in to see all the cover available to your account."}
             </p>
             <a href="#/login/customer">
               See all cover <ArrowUpRight size={17} />
@@ -495,43 +450,29 @@ export default function LandingPage({ section = "home" }) {
         <section className="lp-how" id="how-it-works">
           <div className="lp-container lp-how-grid">
             <div className="lp-how-heading">
-              <span className="lp-kicker">
-                LESS COMPLICATED. MORE CONNECTED.
-              </span>
               <h2>
-                Your next chapter,
-                <br />
-                <em>in a few simple steps.</em>
+                How to <em>get covered</em>
               </h2>
-              <p>
-                A clear path from finding your cover to keeping it all together.
-              </p>
-              <a className="lp-button lp-button-lime" href="#/login/customer">
-                Your space starts here <ArrowUpRight size={18} />
+              <a className="lp-button lp-button-dark" href="#/signup">
+                Create an account <ArrowUpRight size={18} />
               </a>
-              <div className="lp-how-art" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-                <Heart size={32} strokeWidth={1} />
-              </div>
             </div>
             <div className="lp-steps">
               {[
                 [
                   "01",
-                  "Find what matters to you.",
-                  "Family, health, or the future. Get to know the cover that fits the things you care about.",
+                  "Compare cover",
+                  "Check the monthly premium, benefits and exclusions for the people you want to insure.",
                 ],
                 [
                   "02",
-                  "Make yourself at home.",
-                  "Sign in to your customer account. Once your identity is verified, explore the options available to you.",
+                  "Verify your identity",
+                  "Sign in or create an account. Upload your identity document for the team to check.",
                 ],
                 [
                   "03",
-                  "Take the next step with clarity.",
-                  "Review your chosen product and its terms, buy your cover, and see your policies in one place.",
+                  "Request your cover",
+                  "Review the terms and submit your application. You can follow its progress in your portal.",
                 ],
               ].map(([number, title, text]) => (
                 <div className="lp-step" key={number}>
@@ -540,7 +481,6 @@ export default function LandingPage({ section = "home" }) {
                     <h3>{title}</h3>
                     <p>{text}</p>
                   </div>
-                  <ArrowUpRight size={21} />
                 </div>
               ))}
             </div>
@@ -549,13 +489,9 @@ export default function LandingPage({ section = "home" }) {
 
         <section className="lp-faq lp-container" id="questions">
           <div>
-            <span className="lp-kicker">GOOD TO KNOW</span>
             <h2>
-              A little clarity
-              <br />
-              <em>goes a long way.</em>
+              Good to <em>know</em>
             </h2>
-            <p>A few answers before you take the next step.</p>
           </div>
           <div className="lp-faq-list">
             {questions.map(([q, a], i) => (
@@ -589,28 +525,15 @@ export default function LandingPage({ section = "home" }) {
           </div>
         </section>
 
-        <section className="lp-final lp-container">
-          <div>
-            <span className="lp-kicker">FOR TODAY. FOR WHAT’S NEXT.</span>
+        <section className="lp-final">
+          <div className="lp-container">
             <h2>
-              More living.
-              <br />
-              <em>A little less worrying.</em>
+              Already have <em>cover?</em>
             </h2>
-          </div>
-          <div>
-            <p>
-              Make space for what matters.
-              <br />
-              Your nsurely journey starts here.
-            </p>
-            <a className="lp-button lp-button-dark" href="#/login/customer">
-              Explore your cover <ArrowUpRight size={18} />
+            <a className="lp-button lp-button-sun" href="#/login/customer">
+              Manage your policies <ArrowUpRight size={19} />
             </a>
           </div>
-          <span className="lp-final-flower" aria-hidden="true">
-            ✳
-          </span>
         </section>
       </main>
 
@@ -618,7 +541,6 @@ export default function LandingPage({ section = "home" }) {
         <div className="lp-footer-top">
           <div>
             <Brand />
-            <p>Made for people who care for people.</p>
           </div>
           <div className="lp-footer-links">
             <a href="#/cover">Our cover</a>
@@ -627,12 +549,11 @@ export default function LandingPage({ section = "home" }) {
           </div>
         </div>
         <div className="lp-footer-bottom">
-          <span>© {new Date().getFullYear()} nsurely. Insurance, connected.</span>
-          <p>
-            Cover is subject to eligibility
-            and policy terms.
-          </p>
-          <a href="#/home">Back to top ↑</a>
+          <span>© {new Date().getFullYear()} nsurely. Insurance services.</span>
+          <p>Cover is subject to eligibility and policy terms.</p>
+          <a href="#/home">
+            Back to top <ArrowUpRight size={16} />
+          </a>
         </div>
       </footer>
     </div>

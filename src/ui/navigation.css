@@ -120,15 +120,6 @@ button:disabled {
 .sidebar .sidebar-bottom {
   padding-top: 10px;
 }
-/* The decorative "A space to explore" card only appears when there is room for it. */
-.sidebar .sidebar-note {
-  display: none;
-}
-@media (min-height: 1000px) {
-  .sidebar .sidebar-note {
-    display: block;
-  }
-}
 
 /* ── Access tables fit the page width ────────────────────────────────────────────────────────────── */
 .access-table td {
@@ -147,10 +138,6 @@ button:disabled {
 /* Smaller logo and tighter header: with the largest group (Customers, 7 pages) open the sidebar still fits 870px. */
 .sidebar .brand {
   padding-bottom: 12px;
-}
-.sidebar .brand-logo {
-  height: 56px;
-  width: auto;
 }
 .sidebar .workspace-label {
   margin-bottom: 12px;
@@ -340,57 +327,6 @@ main textarea,
 main select {
   color: light-dark(#0f241a, oklch(0.95 0.008 160));
 }
-
-/* ── Overview: hero, gradient headline, "next best step" card, chart labels ──────────────────────── */
-/* The animated gradient headline ("A world of possibility.") keeps its green-to-violet sweep, but every stop is
-   dark in light mode and bright in dark mode, so the words stay readable at any point of the shimmer. */
-.shimmer-text {
-  background-image: linear-gradient(
-    110deg,
-    light-dark(#173f30, oklch(0.9 0.06 168)) 20%,
-    light-dark(#4b2f7d, oklch(0.86 0.09 300)) 42%,
-    light-dark(#1f4d40, oklch(0.9 0.05 176)) 52%,
-    light-dark(#173f30, oklch(0.9 0.06 168)) 70%
-  );
-}
-.hero-copy .eyebrow {
-  color: light-dark(#1f2d1c, oklch(0.92 0.05 141));
-  font-weight: 700;
-}
-.hero h2 {
-  color: light-dark(#10291a, oklch(0.95 0.04 147));
-  font-weight: 650;
-}
-.hero p {
-  color: light-dark(#1b2a22, oklch(0.92 0.03 135));
-  font-size: 14px;
-  font-weight: 500;
-}
-.hero p strong {
-  color: light-dark(#0b1f16, oklch(0.97 0.04 135));
-  font-weight: 700;
-}
-.hero .btn {
-  color: light-dark(#10291a, oklch(0.95 0.02 147));
-  border-color: light-dark(#8fa98a, oklch(0.5 0.03 127));
-  font-weight: 650;
-}
-.hero-ai-chip {
-  color: light-dark(#1f1838, oklch(0.93 0.05 296));
-  font-weight: 600;
-}
-.smart-brief > span,
-.smart-brief h3 {
-  color: light-dark(#2c1f48, oklch(0.92 0.07 300));
-}
-.smart-brief p {
-  color: light-dark(#1d2620, oklch(0.92 0.02 116));
-  font-weight: 500;
-}
-.smart-brief-actions button {
-  color: light-dark(#0f241a, oklch(0.95 0.02 129));
-  font-weight: 650;
-}
 .chart-label,
 .chart-axis span,
 .chart-legend span,
@@ -398,7 +334,4 @@ main select {
 .donut-center span {
   color: light-dark(#1d2a23, oklch(0.92 0.02 162));
   font-weight: 500;
-}
-.orb-satellite {
-  color: light-dark(#231d36, oklch(0.93 0.06 296));
 }

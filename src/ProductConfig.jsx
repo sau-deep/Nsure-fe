@@ -7,7 +7,6 @@ import {
   Check,
   CheckCircle2,
   Layers3,
-  SlidersHorizontal,
   ShieldCheck,
   Users,
   Wallet,
@@ -294,42 +293,26 @@ export default function ProductConfig({ session, products = [], profile, records
       <>
         <div className="page-heading">
           <div>
-            <div className="eyebrow">DESIGN THE NEXT CHAPTER</div>
-            <h1>A little configuration. A lot of possibility.</h1>
+            <h1>Product studio</h1>
             <p className="subtitle">
-              Shape your next insurance product, one thoughtful detail at a
-              time.
+              Configure products, benefits, terms and pricing.
             </p>
           </div>
-          {canCreate && session && (
-            <ImportPackageButton
-              session={session}
-              notify={notify}
-              onImported={(saved) => setRecords((list) => [saved, ...list])}
-            />
-          )}
-          {canCreate && (
-            <button className="btn primary" onClick={() => start()}>
-              <Plus className="icon icon-sm" />
-              Create product
-            </button>
-          )}
-        </div>
-        <div className="config-banner">
-          <div className="config-banner-icon">
-            <SlidersHorizontal size={30} />
+          <div className="heading-actions">
+            {canCreate && session && (
+              <ImportPackageButton
+                session={session}
+                notify={notify}
+                onImported={(saved) => setRecords((list) => [saved, ...list])}
+              />
+            )}
+            {canCreate && (
+              <button className="btn primary" onClick={() => start()}>
+                <Plus className="icon icon-sm" />
+                Create product
+              </button>
+            )}
           </div>
-          <div>
-            <span className="eyebrow">PRODUCT STUDIO</span>
-            <h2>From an idea to a ready-to-review product.</h2>
-            <p>
-              Configure benefits, eligibility and pricing in a guided workspace.
-              No code needed.
-            </p>
-          </div>
-          <span className="badge purple">
-            <Sparkles size={13} /> Product studio
-          </span>
         </div>
         <div className="config-stats">
           {[
@@ -508,8 +491,8 @@ export default function ProductConfig({ session, products = [], profile, records
           </button>
           <h1>
             {editing.id
-              ? "Make a good product even better."
-              : "Let’s bring your next product to life."}
+              ? "Product configuration"
+              : "Create product"}
           </h1>
           <p className="subtitle">
             {editing.id

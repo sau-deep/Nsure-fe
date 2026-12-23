@@ -50,6 +50,16 @@ run("landing: skip link, sign-in routes, flip cards, FAQ, reduced motion, respon
     await expect(explore).toBeFocused();
   }
 
+  // A premium shortcut takes the user straight to the matching benefits and moves keyboard focus there.
+  const shortcuts = page.getByRole("group", { name: "Featured cover" }).getByRole("button");
+  await expect(shortcuts).toHaveCount(Math.min(3, count));
+  for (let i = 0; i < Math.min(3, count); i++) {
+    await shortcuts.nth(i).click();
+    const card = cards.nth(i);
+    await expect(card.getByRole("link", { name: /View in customer portal/ })).toBeFocused();
+    await card.getByRole("button", { name: /Back to/ }).click();
+  }
+
   // FAQ: a question opens and closes its answer.
   const faq = page.getByRole("button", { name: "What do I need before I can buy cover?" });
   await faq.click();

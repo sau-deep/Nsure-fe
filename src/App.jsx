@@ -1,3 +1,4 @@
+import Wordmark from "./ui/Wordmark";
 import Select from "./ui/Select";
 import {
   canResendInvite,
@@ -36,7 +37,6 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
-  ChevronsUpDown,
   Circle,
   CircleCheck,
   ClipboardList,
@@ -103,7 +103,6 @@ const Icons = {
   Check,
   ChevronDown,
   ChevronRight,
-  ChevronsUpDown,
   Circle,
   CircleCheck,
   ClipboardList,
@@ -206,9 +205,6 @@ import LandingPage from "./LandingPage";
 import {
   AnimatedWorkspace,
   AnimatedMetric,
-  ShimmerText,
-  IntelligenceOrb,
-  BorderBeam,
   ActionSearch,
 } from "./ui/animated";
 
@@ -346,7 +342,6 @@ function Heading({ title, subtitle, children }) {
   return (
     <div className="page-heading">
       <div>
-        <div className="eyebrow">YOUR CONNECTED WORKSPACE</div>
         <h1>{title}</h1>
         <p className="subtitle">{subtitle}</p>
       </div>
@@ -464,62 +459,18 @@ function Login({ onLogin, initialAudience = "customer", onAudienceChange }) {
   };
   return (
     <div className="login-page">
-      <section className="login-story">
-        <div className="brand">
-          <img
-            className="brand-logo"
-            src="/brand/nsurely-logo-light.svg"
-            alt="nsurely"
-          />
-        </div>
-        <div className="login-story-content">
-          <span className="demo-pill">
-            {customerLogin ? "Customer sign-in" : "A little clarity. A lot of confidence."}
-          </span>
-          <h1>
-            {customerLogin ? (
-              <>
-                Sign in, choose a product,
-                <br />
-                and <em>request your cover.</em>
-              </>
-            ) : (
-              <>
-                Behind every policy,
-                <br />
-                there’s a <em>person.</em>
-              </>
-            )}
-          </h1>
-          <p>
-            {customerLogin
-              ? "Use your username and the password you chose (from your invitation or at sign-up)."
-              : "Bring your people, policies, and possibilities together in one thoughtful workspace."}
-          </p>
-          <img
-            className="login-photo"
-            src="/products/term-life.jpg"
-            alt="A family together at home"
-          />
-          <div className="login-feature">
-            <span className="avatar">AD</span>
-            <span className="avatar">TM</span>
-            <span className="avatar">NK</span>
-            <div>
-              One workspace.
-              <br />
-              <strong>Every step of the insurance journey.</strong>
-            </div>
-          </div>
-        </div>
-        <p className="login-note">nsurely © 2026</p>
-      </section>
+      <aside className="account-photo">
+        <img src={customerLogin ? "/products/term-life.jpg" : "/brand/family.jpg"} alt="" />
+        <a href="#/home"><Wordmark /></a>
+        <p>Behind every policy,<br /><em>there’s a person.</em></p>
+      </aside>
       <section className="login-card">
         <div className="login-form">
           <a className="login-home-link" href="#/home">← Back to nsurely</a>
           <div className="login-switch" aria-label="Sign-in type">
             <button
               type="button"
+              aria-pressed={!customerLogin}
               className={customerLogin ? "" : "active"}
               onClick={() => {
                 onAudienceChange("admin");
@@ -532,6 +483,7 @@ function Login({ onLogin, initialAudience = "customer", onAudienceChange }) {
             </button>
             <button
               type="button"
+              aria-pressed={customerLogin}
               className={customerLogin ? "active" : ""}
               onClick={() => {
                 onAudienceChange("customer");
@@ -543,11 +495,11 @@ function Login({ onLogin, initialAudience = "customer", onAudienceChange }) {
               Customer
             </button>
           </div>
-          <h2>{customerLogin ? "Customer sign-in" : "Admin sign-in"}</h2>
+          <h1>{pending ? "Verify your sign-in" : customerLogin ? "Customer sign-in" : "Admin sign-in"}</h1>
           <p className="subtitle">
-            {customerLogin
-              ? "Sign in with the username and password on your customer record. Then choose a product and send a request; our team reviews it before it becomes your policy."
-              : "Sign in to the operations workspace."}
+            {pending ? "Enter the six-digit code for your account." : customerLogin
+              ? "Manage your policies, follow a claim or request new cover."
+              : "Access your staff or partner workspace."}
           </p>
           <form
             onSubmit={async (e) => {
@@ -606,7 +558,7 @@ function Login({ onLogin, initialAudience = "customer", onAudienceChange }) {
                 autoComplete="username"
               />
             </Field>
-            <Field label="Password">
+            {!pending && <Field label="Password">
               <div className="password-field">
                 <input
                   className="input"
@@ -627,14 +579,14 @@ function Login({ onLogin, initialAudience = "customer", onAudienceChange }) {
                   <Icon name={show ? "EyeOff" : "Eye"} />
                 </button>
               </div>
-            </Field>
-            {error && <p className="form-error">{error}</p>}
-            <div className="login-hint">
+            </Field>}
+            {error && <p className="form-error" role="alert">{error}</p>}
+            {!pending && <div className="login-hint">
               <Icon name="Info" small />{" "}
               {customerLogin
-                ? "Use your username and the password you chose. New here? Use the link in your invitation."
-                : "Use your staff username and password, then the one-time code."}
-            </div>
+                ? "Have an invitation? Open the link to set your password."
+                : "After your password, enter your one-time code."}
+            </div>}
             {pending && (
               <Field label="One-time code">
                 <input
@@ -675,15 +627,6 @@ function Login({ onLogin, initialAudience = "customer", onAudienceChange }) {
             </p>
           )}
           {customerLogin && !pending && <PasswordRecovery />}
-          <div className="notice">
-            <Icon name="ShieldCheck" />
-            <p>
-              <strong>Your sign-in is protected.</strong>
-              <br />
-              Sign-in uses your nsurely account. Records are loaded from the database.
-            </p>
-          </div>
-          <p className="login-note">Made for people who care for people.</p>
         </div>
       </section>
     </div>
@@ -810,12 +753,31 @@ export default function App() {
   const [page, setPage] = useState(() => location.hash.slice(2) || "overview");
   const [profile, setProfile] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  // Which sidebar group is open (one at a time); remembered per browser, Customers open the first time.
+  const sidebar = useRef(null);
+  const menuTrigger = useRef(null);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const desktop = window.matchMedia("(min-width: 761px)");
+    function closeMenu() { setMobileOpen(false); }
+    function escape(event) {
+      if (event.key === "Escape") closeMenu();
+    }
+    const trigger = menuTrigger.current;
+    sidebar.current?.querySelector(".nav-item.active, .brand")?.focus();
+    desktop.addEventListener("change", closeMenu);
+    document.addEventListener("keydown", escape);
+    return () => {
+      desktop.removeEventListener("change", closeMenu);
+      document.removeEventListener("keydown", escape);
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [mobileOpen]);
+  // Remember the last expanded group. Start with the whole navigation visible.
   const [navOpen, setNavOpen] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem(NAV_OPEN_KEY) || "null") || { "customer-care": true };
+      return JSON.parse(localStorage.getItem(NAV_OPEN_KEY) || "null") || {};
     } catch {
-      return { "customer-care": true };
+      return {};
     }
   });
   useEffect(() => {
@@ -1019,6 +981,9 @@ export default function App() {
   useEffect(() => {
     if (activeGroup) setNavOpen((open) => (open[activeGroup] ? open : { [activeGroup]: true }));
   }, [activeGroup]);
+  useEffect(() => {
+    sidebar.current?.querySelector(".nav-tree .nav-item.active")?.scrollIntoView({ block: "nearest" });
+  }, [view, navOpen, mobileOpen]);
   const activeName =
     menuItems.find((n) => n[0] === view)?.[1] ||
     (view === "settings" ? "Settings" : view === "overview" ? "Overview" : "No access");
@@ -1297,15 +1262,15 @@ export default function App() {
     const productMix = portfolioMix(policies);
     // Each shortcut opens a form whose save needs its own write permission; one the user lacks is not offered.
     const shortcuts = [
-      ["New application", "Start a new chapter", "FilePlus2", "application", "green", "newApplication"],
-      ["Register a claim", "Be there when it matters", "HeartHandshake", "claim", "purple", "newClaim"],
-      ["Add a customer", "Welcome someone new", "UserPlus", "customer", "blue", "newCustomer"],
+      ["New application", "Request new cover", "FilePlus2", "application", "green", "newApplication"],
+      ["Register a claim", "Record a notification", "HeartHandshake", "claim", "purple", "newClaim"],
+      ["Add a customer", "Create a customer record", "UserPlus", "customer", "blue", "newCustomer"],
     ].filter((shortcut) => canDo(profile, shortcut[5]));
     return (
       <>
         <Heading
-          title="A good day to make a difference. 👋"
-          subtitle="Here’s what’s happening across your business today."
+          title="Portfolio overview"
+          subtitle={`${customers.length} customers · ${policies.length} policies`}
         >
           <span className="date-chip">
             <Icon name="CalendarDays" small /> {todayLabel(insurer?.timezone)}
@@ -1316,63 +1281,6 @@ export default function App() {
             </Button>
           )}
         </Heading>
-        <section className="hero">
-          <div className="hero-copy">
-            <span className="eyebrow">
-              <Icon name="Sparkles" small /> NSURELY INTELLIGENCE
-            </span>
-            <h2>
-              A little intelligence.
-              <br />
-              <ShimmerText>A world of possibility.</ShimmerText>
-            </h2>
-            <p>
-              Your team is looking after <strong>{customers.length} customers</strong> and{" "}
-              <strong>{policies.length} policies</strong>.
-              <br />
-              Let’s keep the good work going.
-            </p>
-            {canOpen(profile, "policies") && (
-              <Button
-                variant="secondary"
-                icon="ArrowRight"
-                onClick={() => go("policies")}
-              >
-                Explore your portfolio
-              </Button>
-            )}
-          </div>
-          <div className="hero-art ai-art">
-            <IntelligenceOrb />
-          </div>
-          <span className="hero-ai-chip">
-            <span /> Connected thinking. Human decisions.
-          </span>
-          <BorderBeam />
-        </section>
-        <section className="smart-brief">
-          <span>
-            <Icon name="Sparkles" />
-          </span>
-          <div>
-            <h3>
-              <ShimmerText>Your next best step starts here.</ShimmerText>
-            </h3>
-            <p>Explore intelligent workflows across your workspace.</p>
-          </div>
-          <div className="smart-brief-actions">
-            {canOpen(profile, "applications") && (
-              <button onClick={() => go("applications")}>
-                Review applications <Icon name="ArrowUpRight" small />
-              </button>
-            )}
-            {canOpen(profile, "product-config") && (
-              <button onClick={() => go("product-config")}>
-                Design a product <Icon name="ArrowUpRight" small />
-              </button>
-            )}
-          </div>
-        </section>
         <div className="stat-grid">
           <Stat
             label="Active policies"
@@ -1386,7 +1294,7 @@ export default function App() {
             color="purple"
           />
           <Stat
-            label="New applications"
+            label="Applications"
             value={applications.length}
             icon="FilePlus2"
             color="blue"
@@ -1398,10 +1306,19 @@ export default function App() {
             color="amber"
           />
         </div>
+        <div className="overview-links">
+          {[
+            ["policies", "Explore your portfolio"],
+            ["applications", "Review applications"],
+            ["product-config", "Design a product"],
+          ].map(([key, label]) => canOpen(profile, key) && (
+            <a href={"#/" + key} key={key} onClick={(event) => { event.preventDefault(); go(key); }}>{label}<Icon name="ArrowUpRight" small /></a>
+          ))}
+        </div>
         <div className="dashboard-grid">
           <Panel
-            title="A little growth, every month"
-            subtitle={"Premium collections · " + CURRENCY + " millions"}
+            title="Premium collections"
+            subtitle={"Illustrative chart · " + CURRENCY + " millions"}
             action={
               <Select
                 className="select small-select"
@@ -1460,8 +1377,8 @@ export default function App() {
             </div>
           </Panel>
           <Panel
-            title="Protection, in every form"
-            subtitle="Your portfolio by product"
+            title="Policy mix"
+            subtitle="Share by product"
           >
             <div className="donut-wrap">
               <div
@@ -1470,7 +1387,7 @@ export default function App() {
               >
                 <div className="donut-center">
                   <strong>{policies.length}</strong>
-                  <span>protected lives</span>
+                  <span>policies</span>
                 </div>
               </div>
             </div>
@@ -1479,7 +1396,7 @@ export default function App() {
                 productMix.map((slice) => (
                   <div className="legend-row" key={slice.name}>
                     <span>
-                      <i className={"legend-dot " + slice.color} />
+                      <i className="legend-dot" style={{ background: slice.hex }} />
                       {slice.name}
                     </span>
                     <strong>{slice.percent}%</strong>
@@ -1518,8 +1435,8 @@ export default function App() {
         )}
         <div className="bottom-grid">
           <Panel
-            title="On your radar"
-            subtitle="Recent applications that need a little attention"
+            title="Recent applications"
+            subtitle="Latest records in the workbench"
             action={
               canOpen(profile, "applications") && (
                 <button className="text-link" onClick={() => go("applications")}>
@@ -1531,29 +1448,29 @@ export default function App() {
             {RecordsTable({ rows: applications.slice(0, 4), short: true })}
           </Panel>
           <Panel
-            title="The latest happenings"
-            subtitle="Small moments. Meaningful progress."
+            title="Activity feed"
+            subtitle="Illustrative activity"
           >
             <div className="activity-list">
               {[
                 [
                   "ShieldCheck",
                   "green",
-                  "A new chapter begins",
+                  "Policy activated",
                   "Policy POL-10842 is now active.",
                   "12 min ago",
                 ],
                 [
                   "HeartHandshake",
                   "purple",
-                  "Support, delivered",
+                  "Claim settled",
                   "Claim CLM-0839 payment settled.",
                   "38 min ago",
                 ],
                 [
                   "Users",
                   "blue",
-                  "Growing together",
+                  "Members added",
                   "12 members joined Okavango Holdings.",
                   "1 hour ago",
                 ],
@@ -1617,8 +1534,8 @@ export default function App() {
   function RecordsPage({ kind }) {
     const config = {
       applications: {
-        title: "Every application is a new beginning.",
-        sub: "From first hello to confidently covered.",
+        title: "Applications",
+        sub: "Review applications, check evidence and compare quotes.",
         rows: applications,
         type: "application",
         action: canDo(profile, "newApplication") ? "New application" : null,
@@ -1637,8 +1554,8 @@ export default function App() {
         ],
       },
       policies: {
-        title: "Protection you can keep track of.",
-        sub: "Every policy, every person, all in one place.",
+        title: "Policies",
+        sub: "Find a policy and check its cover, premium and status.",
         rows: policies,
         type: "policy",
         // NS-IL01-005: every policy is issued from an underwritten application, so new cover starts there.
@@ -1646,15 +1563,15 @@ export default function App() {
         statuses: ["All", ...POLICY_STATES],
       },
       claims: {
-        title: "Here for the moments that matter.",
-        sub: "Thoughtful claims handling, from notification to resolution.",
+        title: "Claims",
+        sub: "Track claims from notification through settlement.",
         rows: claims,
         type: "claim",
         action: canDo(profile, "newClaim") ? "Register claim" : null,
         statuses: ["All", ...CLAIM_STATES, NEEDS_AUDIT],
       },
       collections: {
-        title: "A clearer view of your collections.",
+        title: "Collections",
         sub: "Follow premium payments and give every exception a next step.",
         rows: receipts,
         type: "collection",
@@ -1813,8 +1730,8 @@ export default function App() {
     return (
       <section className="product-catalog" aria-label="Product catalogue">
         <Heading
-          title="Your protection lineup"
-          subtitle="Thoughtful cover for every chapter. Find the right fit for your customers."
+          title="Products"
+          subtitle="Compare benefits and premiums or start an application."
         >
           {canOpen(profile, "product-config") && (
             <Button icon="Settings2" onClick={() => go("product-config")}>
@@ -1898,8 +1815,8 @@ export default function App() {
     return (
       <>
         <Heading
-          title="Stronger, together."
-          subtitle="One connected home for employers, schemes, and their people."
+          title="Group schemes"
+          subtitle="Review scheme membership and cover for each employer."
         />
         <div className="stat-grid three">
           <Stat
@@ -1968,8 +1885,8 @@ export default function App() {
     return (
       <>
         <Heading
-          title="Make yourself at home."
-          subtitle="A few preferences for this workspace."
+          title="Settings"
+          subtitle="Manage your workspace preferences."
         />
         <div className="settings-grid">
           <Panel title="Your profile" subtitle="Signed-in account">
@@ -2109,7 +2026,7 @@ export default function App() {
       {mobileOpen && (
         <div className="sidebar-overlay" role="button" aria-label="Close the menu" tabIndex={0} onClick={() => setMobileOpen(false)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setMobileOpen(false); }} />
       )}
-      <aside className={"sidebar " + (mobileOpen ? "open" : "")}>
+      <aside ref={sidebar} id="workspace-nav" className={"sidebar " + (mobileOpen ? "open" : "")}>
         <a
           href={"#/" + landing}
           className="brand"
@@ -2118,11 +2035,7 @@ export default function App() {
             go(landing);
           }}
         >
-          <img
-            className="brand-logo"
-            src="/brand/nsurely-logo-light.svg"
-            alt="nsurely"
-          />
+          <Wordmark />
         </a>
         <div className="workspace-label">
           <span className="workspace-icon" style={insurer?.primaryColor ? { background: insurer.primaryColor } : undefined}>
@@ -2134,7 +2047,6 @@ export default function App() {
               {insurer ? environmentLabel(insurer.environment) + " · " + insurer.currency : "Operations team"}
             </small>
           </div>
-          <Icon name="ChevronsUpDown" small />
         </div>
         <div className="nav-label">WORKSPACE</div>
         <nav aria-label="Main navigation" className="nav-tree">
@@ -2201,14 +2113,6 @@ export default function App() {
           })}
         </nav>
         <div className="sidebar-bottom">
-          <div className="sidebar-note">
-            <span>🌿 A space to explore</span>
-            <p>
-              People, policies, and claims
-              <br />
-              in one workspace.
-            </p>
-          </div>
           <a
             href="#/settings"
             className={"nav-item " + (view === "settings" ? "active" : "")}
@@ -2242,12 +2146,15 @@ export default function App() {
           </div>
         </div>
       </aside>
-      <main className="main">
+      <main className="main" inert={mobileOpen || undefined}>
         <header className="topbar">
           <button
             className="icon-btn mobile-menu"
             onClick={() => setMobileOpen(!mobileOpen)}
+            ref={menuTrigger}
+            aria-controls="workspace-nav"
             aria-label="Toggle navigation"
+            aria-expanded={mobileOpen}
           >
             <Icon name="Menu" />
           </button>
@@ -2262,7 +2169,7 @@ export default function App() {
               aria-label="Open command palette"
             >
               <Icon name="Search" small />
-              <span>Ask or jump to anything…</span>
+              <span>Search workspace…</span>
               <kbd>⌘ K</kbd>
             </button>
             <ThemeSwitch compact />
@@ -2438,11 +2345,7 @@ export default function App() {
           ) : (
             NoAccess()
           )}
-          <footer className="page-footer">
-            <span>
-              Thoughtfully connected. <strong>nsurely.</strong>
-            </span>
-          </footer>
+
         </AnimatedWorkspace>
       </main>
       {modal && (
@@ -3514,10 +3417,7 @@ function ApplicationForm({
 }
 // Overview donut: share of policies per product, top three plus "Other products".
 const mixColors = [
-  ["green", "#789769"],
-  ["purple", "#b5a3c8"],
-  ["amber", "#dfcd9c"],
-  ["blue", "#b2cbd9"],
+  "#1973bc", "#28ae9d", "#e9ab40", "#85c2eb",
 ];
 function portfolioMix(policies) {
   const counts = new Map();
@@ -3541,8 +3441,7 @@ function portfolioMix(policies) {
   return slices.map((s, i) => ({
     ...s,
     percent: percents[i],
-    color: mixColors[i][0],
-    hex: mixColors[i][1],
+    hex: mixColors[i],
   }));
 }
 function donutGradient(mix) {
@@ -3552,9 +3451,9 @@ function donutGradient(mix) {
   const stops = mix.map((s) => {
     const from = at;
     at += (s.count * 100) / total;
-    // A thin white gap after each slice, as in the original design.
+    // Leave a thin gap between slices in either theme.
     const end = mix.length > 1 ? Math.max(from, at - 0.8) : at;
-    return `${s.hex} ${from}% ${end}%, #fff ${end}% ${at}%`;
+    return `${s.hex} ${from}% ${end}%, var(--nk-surface) ${end}% ${at}%`;
   });
   return `conic-gradient(${stops.join(", ")})`;
 }
@@ -4170,22 +4069,11 @@ function CustomerSignup({ onLogin }) {
 
   return (
     <div className="login-page">
-      <section className="login-story">
-        <div className="brand">
-          <img className="brand-logo" src="/brand/nsurely-logo-light.svg" alt="nsurely" />
-        </div>
-        <div className="login-story-content">
-          <span className="demo-pill">Customer sign-up</span>
-          <h1>
-            Create your account,
-            <br />
-            and <em>request your cover.</em>
-          </h1>
-          <p>Tell us who you are, confirm your phone with a one-time code, and you are in.</p>
-          <img className="login-photo" src="/products/term-life.jpg" alt="A family together at home" />
-        </div>
-        <p className="login-note">nsurely © 2026</p>
-      </section>
+      <aside className="account-photo">
+        <img src="/products/tap-cover.jpg" alt="" />
+        <a href="#/home"><Wordmark /></a>
+        <p>Create your account<br /><em>in two steps.</em></p>
+      </aside>
       <section className="login-card">
         <div className="login-form signup-form">
           <a className="login-home-link" href="#/login/customer">← Back to sign-in</a>
@@ -4195,10 +4083,9 @@ function CustomerSignup({ onLogin }) {
           </ol>
           {step === "details" ? (
             <>
-              <h2>Create your account</h2>
+              <h1>Create your account</h1>
               <p className="subtitle">
-                The same details our team takes when they add a customer. You sign in later with the username
-                and password you choose here.
+                Enter your details, then verify your phone with a one-time code.
               </p>
               <form
                 onSubmit={(e) => {
@@ -4210,7 +4097,7 @@ function CustomerSignup({ onLogin }) {
                 }}
               >
                 <CustomerFields values={details} self />
-                {error && <p className="form-error">{error}</p>}
+                {error && <p className="form-error" role="alert">{error}</p>}
                 <div className="login-hint">
                   <Icon name="Info" small /> New accounts start with pending verification (KYC).
                 </div>
@@ -4221,7 +4108,7 @@ function CustomerSignup({ onLogin }) {
             </>
           ) : (
             <>
-              <h2>Enter your code</h2>
+              <h1>Enter your code</h1>
               <p className="subtitle">
                 {sentTo?.demoCode
                   ? `Demo installation: no SMS is sent to ${sentTo?.sentTo || "your phone"}.`
@@ -4248,7 +4135,7 @@ function CustomerSignup({ onLogin }) {
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                   />
                 </Field>
-                {error && <p className="form-error">{error}</p>}
+                {error && <p className="form-error" role="alert">{error}</p>}
                 <div className="login-hint">
                   <Icon name="Info" small />
                   {sentTo?.demoCode ? (
@@ -4366,34 +4253,24 @@ function PortalActivation({ token }) {
   };
   return (
     <div className="login-page">
-      <section className="login-story">
-        <div className="brand">
-          <img className="brand-logo" src="/brand/nsurely-logo-light.svg" alt="nsurely" />
-        </div>
-        <div className="login-story-content">
-          <span className="demo-pill">Customer portal</span>
-          <h1>
-            Set up your account,
-            <br />
-            <em>with a password only you know.</em>
-          </h1>
-          <p>Our team never chooses or asks for your password.</p>
-        </div>
-        <p className="login-note">nsurely © 2026</p>
-      </section>
+      <aside className="account-photo">
+        <img src="/products/individual-credit.jpg" alt="" />
+        <a href="#/home"><Wordmark /></a>
+        <p>Set a password<br /><em>only you know.</em></p>
+      </aside>
       <section className="login-card">
         <div className="login-form">
           <a className="login-home-link" href="#/login/customer">← Customer sign-in</a>
           {state.step === "checking" && <p className="subtitle">Checking your invitation…</p>}
           {state.step === "gone" && (
             <>
-              <h2>This link no longer works</h2>
+              <h1>This link no longer works</h1>
               <p className="form-error" role="alert">{state.error}</p>
             </>
           )}
           {state.step === "done" && (
             <>
-              <h2>Your password is set</h2>
+              <h1>Your password is set</h1>
               <p className="subtitle">
                 Sign in as <strong>{state.username}</strong> with the password you just chose.
               </p>
@@ -4402,7 +4279,7 @@ function PortalActivation({ token }) {
           )}
           {state.step === "choose" && (
             <form onSubmit={submit}>
-              <h2>Choose your password</h2>
+              <h1>Choose your password</h1>
               <p className="subtitle">
                 For the username <strong>{state.username}</strong>. This link works once.
               </p>

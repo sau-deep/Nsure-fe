@@ -92,7 +92,7 @@ export default function ManagementReports({ session, notify }) {
       </Heading>
       <Panel title="Filters" subtitle="The period applies to flow figures (business written, premiums collected, claims paid in it); in-force and open figures are as at the time shown. Each section says which filters it honours.">
         <form
-          className="ws-form"
+          className="ws-form report-filters"
           onSubmit={(e) => {
             e.preventDefault();
             setFilters(draft);

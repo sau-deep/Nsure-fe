@@ -18,7 +18,7 @@ export default function Operations({ session, notify, profile, go }) {
       <Heading
         eyebrow="OPERATIONS"
         title="Work queue"
-        subtitle="The open work across the modules that you may act on, with its priority, owner, next action and SLA, the workflow definitions and calendar behind it, the document register, and partner requests."
+        subtitle="Check priorities, owners and deadlines, then choose your next task."
       />
       <div className="stat-grid">
         <Stat label="Open work" value={items.length} loading={queue.loading} />

@@ -7,7 +7,7 @@ const { assertFits, assertNoErrors, expect, goTo, openPage, run, screenshot, sig
 run("staff sign-in with one-time code; overview; navigation; customer search; work queue; access; service desk; mobile; sign-out; read-only queue", async (browser) => {
   const page = await openPage(browser);
   await signInStaff(page, "admin");
-  await expect(page.getByRole("heading", { level: 1, name: /A good day to make a difference/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Portfolio overview" })).toBeVisible();
   await screenshot(page, "nsurely-dashboard.png");
 
   // The sidebar: the Customers group opens the customer directory.
@@ -41,7 +41,7 @@ run("staff sign-in with one-time code; overview; navigation; customer search; wo
   await expect(page.getByRole("tab", { name: /Complaint register/ })).toBeVisible();
 
   // Phone width: no sideways scrolling, and the menu still navigates.
-  await goTo(page, "overview", /A good day to make a difference/);
+  await goTo(page, "overview", "Portfolio overview");
   await assertFits(page, 390, "Overview");
   await screenshot(page, "nsurely-mobile.png");
   await page.getByRole("button", { name: "Toggle navigation" }).click();

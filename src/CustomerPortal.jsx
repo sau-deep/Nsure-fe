@@ -1,3 +1,4 @@
+import Wordmark from "./ui/Wordmark";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -547,11 +548,7 @@ export default function CustomerPortal({
     <div className="customer-shell">
       <header className={"customer-top" + (scrolled ? " is-scrolled" : "")}>
         <a className="customer-brand" href="#/overview" aria-label="nsurely home">
-          <img
-            className="brand-logo"
-            src="/brand/nsurely-logo.svg"
-            alt="nsurely"
-          />
+          <Wordmark />
         </a>
         <nav className="customer-nav" aria-label="Customer navigation">
           <a
@@ -589,6 +586,7 @@ export default function CustomerPortal({
             <small>{customer.id}</small>
           </div>
           <ThemeSwitch compact />
+          <AssistantChat session={session} />
           <button
             className="customer-signout"
             aria-label="Sign out"
@@ -616,12 +614,11 @@ export default function CustomerPortal({
       <main className="customer-main">
         <section className="customer-hero" aria-labelledby="customer-welcome">
           <div className="customer-hero-copy">
-            <p className="customer-kicker">Your personal insurance space</p>
             <h1 id="customer-welcome">Hello, {firstName}.</h1>
             <p className="customer-hero-description">
               {policies.length
-                ? "Your policies, your peace of mind. Everything you need, in one place."
-                : "A little protection goes a long way. Let’s find the right cover for you."}
+                ? "Review your policies, follow a claim or explore more cover."
+                : "Explore your options and choose the cover you need."}
             </p>
           </div>
           <div className={"customer-account" + (verified ? "" : " is-waiting")}>
@@ -704,7 +701,6 @@ export default function CustomerPortal({
         >
           <div className="customer-section-head">
             <div>
-              <p className="customer-eyebrow">YOUR COVER AT A GLANCE</p>
               <h2 id="customer-policies-heading">
                 Your policies{" "}
                 <span className="customer-policy-count">{policies.length}</span>
@@ -1260,13 +1256,17 @@ export default function CustomerPortal({
                   key={product.name}
                 >
                   <div className="customer-product-summary">
-                    {product.image && (
+                    {product.image ? (
                       <img
                         className="customer-product-photo"
                         src={product.image}
                         alt=""
                         style={{ objectPosition: product.imageFocus || "center" }}
                       />
+                    ) : (
+                      <div className="customer-product-photo product-fallback" aria-hidden="true">
+                        <ShieldCheck size={54} strokeWidth={1.35} />
+                      </div>
                     )}
                     <div className="customer-product-copy">
                       {policies.some(
@@ -1503,10 +1503,9 @@ export default function CustomerPortal({
       </main>
       )}
       <footer className="customer-footer">
-        <span>nsurely · Insurance, connected.</span>
-        <span>Made for life. Built around you.</span>
+        <span>© {new Date().getFullYear()} nsurely</span>
+        <a href="#your-help" onClick={scrollToSection}>Help and complaints</a>
       </footer>
-      <AssistantChat session={session} />
     </div>
   );
 }

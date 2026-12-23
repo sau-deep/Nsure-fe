@@ -33,6 +33,9 @@ const routes = [
   "reinsurance",
   "reports",
   "integration",
+  "compliance",
+  "controls-extensions",
+  "migration",
   "data-assistants",
   "access",
   "controls",
@@ -107,7 +110,7 @@ async function inspect(page, name, capture = false) {
   report.screens.push({ name, ...metrics });
   if (metrics.overflow)
     report.failures.push(name + ": horizontal page overflow");
-  if (capture || metrics.overflow) {
+  if (metrics.overflow || (capture && process.env.NSURELY_AUDIT_SHOTS !== "failures")) {
     await page.screenshot({
       path: path.join(OUT, slug(name) + ".png"),
       animations: "disabled",

@@ -7,7 +7,7 @@ const { assertFits, assertNoErrors, expect, openPage, run, screenshot, signInSta
 run("command palette (keyboard and button), theme switch, reduced motion, mobile layout", async (browser) => {
   const page = await openPage(browser);
   await signInStaff(page, "admin");
-  await expect(page.getByRole("heading", { level: 1, name: /A good day to make a difference/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Portfolio overview" })).toBeVisible();
 
   // Ctrl+K opens the palette; typing filters it and Enter opens the first match.
   await page.keyboard.press("Control+k");

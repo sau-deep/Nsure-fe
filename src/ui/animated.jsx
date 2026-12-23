@@ -1,5 +1,5 @@
 /*
- * Adaptations of MIT-licensed Kokonut UI components (shimmer-text, action-search-bar) and Magic UI (number-ticker, border-beam).
+ * Adaptations of MIT-licensed Kokonut UI components (action-search-bar) and Magic UI (number-ticker, border-beam).
  * Attribution, exact source paths, and licenses: THIRD_PARTY_NOTICES.md.
  * Changed to plain CSS/JSX, bounded motion, reduced-motion support and demo actions.
  */
@@ -17,15 +17,8 @@ import {
   useMotionValue,
   useSpring,
 } from "motion/react";
-import { createScope, createTimeline, stagger } from "animejs";
-import {
-  ArrowUpRight,
-  Sparkles,
-  Command,
-  Search,
-  Layers3,
-  ShieldCheck,
-} from "lucide-react";
+import { createScope, createTimeline } from "animejs";
+import { ArrowUpRight, Command, Search } from "lucide-react";
 import "./intelligence.css";
 // Animations follow the operating system's "reduce motion" setting; there is no in-app switch.
 const MotionPreference = createContext({ off: false });
@@ -45,7 +38,9 @@ export function MotionProvider({ children }) {
   }, [reduced]);
   return (
     <MotionPreference.Provider value={{ off: reduced }}>
-      <MotionConfig reducedMotion={reduced ? "always" : "never"}>{children}</MotionConfig>
+      <MotionConfig reducedMotion={reduced ? "always" : "never"}>
+        {children}
+      </MotionConfig>
     </MotionPreference.Provider>
   );
 }
@@ -56,16 +51,13 @@ export function AnimatedWorkspace({ page, children }) {
   useEffect(() => {
     if (off) return;
     const scope = createScope({ root }).add(() => {
-      const nodes = root.current.querySelectorAll(
-        ".page-heading, .hero, .stat-card, .dashboard-grid > .panel, .quick-action, .bottom-grid > .panel, .config-banner, .config-stat, .product-card, .scheme-card, .ai-studio-header, .config-builder",
-      );
+      const nodes = root.current.querySelectorAll(".page-heading, .cd-heading");
       if (!nodes.length) return;
-      createTimeline({ defaults: { duration: 460, ease: "out(3)" } }).add(
+      createTimeline({ defaults: { duration: 190, ease: "out(3)" } }).add(
         nodes,
         {
-          opacity: { from: 0.3, to: 1 },
-          y: { from: 12, to: 0 },
-          delay: stagger(35),
+          opacity: { from: 0.8, to: 1 },
+          y: { from: 4, to: 0 },
         },
       );
     });
@@ -89,26 +81,6 @@ export function StepReveal({ step, children, className = "" }) {
     >
       {children}
     </motion.div>
-  );
-}
-export function ShimmerText({ children, className = "" }) {
-  const off = useCalmMotion();
-  return (
-    <motion.span
-      className={"shimmer-text " + className}
-      animate={
-        off
-          ? { backgroundPosition: "0% center" }
-          : { backgroundPosition: ["200% center", "-200% center"] }
-      }
-      transition={{
-        duration: off ? 0 : 3,
-        ease: "linear",
-        repeat: off ? 0 : 2,
-      }}
-    >
-      {children}
-    </motion.span>
   );
 }
 export function BorderBeam() {
@@ -179,28 +151,6 @@ export function AnimatedMetric({ value }) {
         {m[3]}
       </span>
     </>
-  );
-}
-export function IntelligenceOrb({ small = false }) {
-  return (
-    <div
-      className={"intelligence-orb " + (small ? "small" : "")}
-      aria-hidden="true"
-    >
-      <div className="orb-grid" />
-      <div className="orb-ring ring-a" />
-      <div className="orb-ring ring-b" />
-      <div className="orb-ring ring-c" />
-      <div className="orb-core">
-        <Sparkles />
-      </div>
-      <span className="orb-satellite satellite-a">
-        <ShieldCheck size={18} />
-      </span>
-      <span className="orb-satellite satellite-b">
-        <Layers3 size={17} />
-      </span>
-    </div>
   );
 }
 export function ActionSearch({ actions, onSelect }) {
