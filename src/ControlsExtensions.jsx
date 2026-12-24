@@ -1,3 +1,4 @@
+import { selectedControl, visibleControls } from "./controlTabs";
 import React, { useMemo, useState } from "react";
 import { request } from "./api";
 import { Badge, Button, DataTable, ErrorNote, Field, FormGrid, Heading, Panel, Tabs, can, useAction, useResource } from "./ui/workspace";
@@ -96,7 +97,7 @@ function ResourceTab({ session, notify, title, subtitle, path, keys, form, actio
   };
   const columns = useMemo(() => {
     const cols = autoColumns(rows, keys);
-    if (actions.length) {
+    if (actions?.length) {
       cols.push({
         key: "_actions",
         label: "Actions",
@@ -115,7 +116,7 @@ function ResourceTab({ session, notify, title, subtitle, path, keys, form, actio
     }
     return cols;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, keys, actions.length]);
+  }, [rows, keys, actions?.length]);
   return (
     <>
       {form && (
@@ -184,34 +185,21 @@ function Copilot({ session, notify }) {
   );
 }
 
-const TABS = [
-  ["underwriting", "Underwriting"],
-  ["servicing", "Servicing"],
-  ["products", "Product controls"],
-  ["claims", "Claims & group"],
-  ["distribution", "Distribution"],
-  ["payments", "Payment details"],
-  ["documents", "Documents & OCR"],
-  ["integration", "Integration"],
-  ["investments", "Investments"],
-  ["ai", "AI assistants"],
-  ["data", "Data & exit"],
-  ["decisions", "Decisions D01–D18"],
-];
-
 export default function ControlsExtensions({ session, notify, profile }) {
-  const [tab, setTab] = useState("underwriting");
+  const [selected, setTab] = useState(null);
   const [sub, setSub] = useState({});
-  const pick = (key, def) => sub[tab] || def;
-  const subTabs = (items) => <Tabs value={pick(tab, items[0][0])} onChange={(v) => setSub((s) => ({ ...s, [tab]: v }))} tabs={items} />;
+  const allowed = (code) => can(profile, code);
+  const tabs = visibleControls(allowed);
+  const [tab, , items] = selectedControl(tabs, selected);
+  const s = selectedControl(items, sub[tab])?.[0];
+  const subTabs = <Tabs value={s} onChange={(v) => setSub((prev) => ({ ...prev, [tab]: v }))} tabs={items} />;
   const p = { session, notify, profile };
 
   let body = null;
   if (tab === "underwriting") {
-    const s = pick(tab, "overrides");
     body = (
       <>
-        {subTabs([["overrides", "Overrides"], ["authority", "Authority"]])}
+        {subTabs}
         {s === "overrides" ? (
           <ResourceTab
             {...p}
@@ -220,8 +208,8 @@ export default function ControlsExtensions({ session, notify, profile }) {
             subtitle="A decision outside the decider's authority, with its reason, approved by someone else (NS-IL02-004)."
             path="/underwriting/overrides"
             keys={["ref", "caseRef", "decision", "breach", "reason", "status", "requestedBy", "decidedBy", "usedAt"]}
-            form={{ title: "Ask for an override", spec: [["caseRef", "Case"], ["decision", "Decision", "select", ["ACCEPT_STANDARD", "ACCEPT_WITH_TERMS", "POSTPONE", "DECLINE"]], ["breach", "Authority exceeded"], ["reason", "Reason", "textarea"]], path: (v) => `/underwriting/cases/${v.caseRef}/overrides`, submitLabel: "Request override", success: "Override requested" }}
-            actions={decide((r) => `/underwriting/overrides/${r.ref}/decision`)}
+            form={can(profile, "UNDERWRITE_APPLICATION") && { title: "Ask for an override", spec: [["caseRef", "Case"], ["decision", "Decision", "select", ["ACCEPT_STANDARD", "ACCEPT_WITH_TERMS", "POSTPONE", "DECLINE"]], ["breach", "Authority exceeded"], ["reason", "Reason", "textarea"]], path: (v) => `/underwriting/cases/${v.caseRef}/overrides`, submitLabel: "Request override", success: "Override requested" }}
+            actions={can(profile, "MANAGE_UNDERWRITING") && decide((r) => `/underwriting/overrides/${r.ref}/decision`)}
           />
         ) : (
           <ResourceTab
@@ -231,7 +219,7 @@ export default function ControlsExtensions({ session, notify, profile }) {
             subtitle="By amount, loading, decision type, product and highest risk class (NS-IL02-004)."
             path="/underwriting/authorities"
             keys={["roleId", "role", "maxSumAssured", "maxLoadingPercent", "decisionTypes", "products", "maxRiskClass"]}
-            form={{
+            form={can(profile, "MANAGE_UNDERWRITING") && {
               title: "Set an authority",
               subtitle: "Fill in only what changes: a blank field keeps the role's current value. To remove a limit, use Underwriting → Authority limits.",
               method: "PUT",
@@ -249,10 +237,9 @@ export default function ControlsExtensions({ session, notify, profile }) {
       </>
     );
   } else if (tab === "servicing") {
-    const s = pick(tab, "corrections");
     body = (
       <>
-        {subTabs([["corrections", "Corrections"], ["rules", "Benefit rule changes"], ["dependants", "Dependant rules"]])}
+        {subTabs}
         {s === "corrections" ? (
           <ResourceTab
             {...p}
@@ -261,8 +248,8 @@ export default function ControlsExtensions({ session, notify, profile }) {
             subtitle="Someone else approves. A corrected endorsement has everything it changed put back (sum assured, premium and plan, payer, owner, payment frequency, contact details, and any life, rider or beneficiary it added or removed), and a paid benefit posts the opposite journal (NS-IL03-006)."
             path="/servicing/corrections"
             keys={["ref", "targetType", "targetRef", "policyRef", "reason", "status", "effect", "requestedBy", "decidedBy"]}
-            form={{ title: "Ask for a correction", subtitle: "Approval puts back what the endorsement changed: its sum assured, premium and plan, the payer, owner, payment frequency or contact details, and any life, rider or beneficiary it added or removed. Someone else approves it.",spec: [["targetType", "What", "select", ["ENDORSEMENT", "BENEFIT_PAYMENT"]], ["targetRef", "Reference"], ["reason", "What was wrong", "textarea"]], path: () => "/servicing/corrections", submitLabel: "Request correction", success: "Correction requested" }}
-            actions={decide((r) => `/servicing/corrections/${r.ref}/decision`)}
+            form={can(profile, "MANAGE_SERVICING") && { title: "Ask for a correction", subtitle: "Approval puts back what the endorsement changed: its sum assured, premium and plan, the payer, owner, payment frequency or contact details, and any life, rider or beneficiary it added or removed. Someone else approves it.",spec: [["targetType", "What", "select", ["ENDORSEMENT", "BENEFIT_PAYMENT"]], ["targetRef", "Reference"], ["reason", "What was wrong", "textarea"]], path: () => "/servicing/corrections", submitLabel: "Request correction", success: "Correction requested" }}
+            actions={(can(profile, "APPROVE_ENDORSEMENT") || can(profile, "APPROVE_BENEFIT")) && decide((r) => `/servicing/corrections/${r.ref}/decision`)}
           />
         ) : s === "rules" ? (
           <ResourceTab
@@ -272,7 +259,7 @@ export default function ControlsExtensions({ session, notify, profile }) {
             subtitle="Maturity, cashback, surrender and paid-up rules take effect only when a second person approves (NS-IL03-005)."
             path="/servicing/benefit-rule-changes"
             keys={["ref", "product", "benefitType", "status", "requestedBy", "decidedBy", "decisionNote"]}
-            actions={decide((r) => `/servicing/benefit-rule-changes/${r.ref}/decision`)}
+            actions={can(profile, "MANAGE_BENEFIT_RULE") && decide((r) => `/servicing/benefit-rule-changes/${r.ref}/decision`)}
           />
         ) : (
           <ResourceTab
@@ -282,16 +269,15 @@ export default function ControlsExtensions({ session, notify, profile }) {
             subtitle="Student, disabled-child, stillbirth and extended-family rules exist only where the product supplies them (NS-IL04-005)."
             path="/servicing/dependant-rules"
             keys={["product", "type", "maxAge", "coverPercent", "evidence", "relationships", "description", "active"]}
-            form={{ title: "Save a dependant rule", method: "PUT", spec: [["product", "Product"], ["ruleType", "Rule", "select", ["STUDENT", "DISABLED_CHILD", "STILLBIRTH", "EXTENDED_FAMILY"]], ["maxAge", "Max age", "number"], ["coverPercent", "Cover %", "number"], ["evidence", "Evidence needed"], ["relationships", "Relationships (comma-separated)"], ["description", "Description", "textarea"]], path: () => "/servicing/dependant-rules" }}
+            form={can(profile, "MANAGE_BENEFIT_RULE") && { title: "Save a dependant rule", method: "PUT", spec: [["product", "Product"], ["ruleType", "Rule", "select", ["STUDENT", "DISABLED_CHILD", "STILLBIRTH", "EXTENDED_FAMILY"]], ["maxAge", "Max age", "number"], ["coverPercent", "Cover %", "number"], ["evidence", "Evidence needed"], ["relationships", "Relationships (comma-separated)"], ["description", "Description", "textarea"]], path: () => "/servicing/dependant-rules" }}
           />
         )}
       </>
     );
   } else if (tab === "products") {
-    const s = pick(tab, "signoffs");
     body = (
       <>
-        {subTabs([["signoffs", "Release sign-offs"], ["formulas", "Formulas"], ["price", "Discounts, fees, taxes"], ["traces", "Calculation traces"], ["vectors", "Golden vectors"], ["settings", "Settings catalogue"]])}
+        {subTabs}
         {s === "signoffs" ? (
           <SignOffs {...p} />
         ) : s === "formulas" ? (
@@ -302,8 +288,8 @@ export default function ControlsExtensions({ session, notify, profile }) {
             subtitle="Each release manifest names the approved version of every formula (NS-SH02-002)."
             path="/portfolio/formulas"
             keys={["formulaCode", "versionNo", "expression", "status", "createdBy", "approvedBy"]}
-            form={{ title: "Propose a formula version", spec: [["formulaCode", "Formula"], ["expression", "Expression", "textarea"]], path: () => "/portfolio/formulas" }}
-            actions={[{ label: "Approve", when: (r) => r.status === "DRAFT", run: (r, { call }) => call("POST", `/portfolio/formulas/${r.formulaCode}/versions/${r.versionNo}/approve`, {}, "Approved") }]}
+            form={can(profile, "UPDATE_PRODUCT") && { title: "Propose a formula version", spec: [["formulaCode", "Formula"], ["expression", "Expression", "textarea"]], path: () => "/portfolio/formulas" }}
+            actions={can(profile, "ACTIVATE_PRODUCT") && [{ label: "Approve", when: (r) => r.status === "DRAFT", run: (r, { call }) => call("POST", `/portfolio/formulas/${r.formulaCode}/versions/${r.versionNo}/approve`, {}, "Approved") }]}
           />
         ) : s === "price" ? (
           <ResourceTab
@@ -313,8 +299,8 @@ export default function ControlsExtensions({ session, notify, profile }) {
             subtitle="Discounts, fees and taxes applied in the one quote calculation, each traced (NS-SH03-002)."
             path="/portfolio/price-components"
             keys={["id", "product", "componentType", "name", "basis", "componentValue", "channel", "effectiveFrom", "active"]}
-            form={{ title: "Add a component", method: "PUT", spec: [["product", "Product"], ["componentType", "Type", "select", ["DISCOUNT", "FEE", "TAX"]], ["name", "Name"], ["basis", "Basis", "select", ["PERCENT", "FIXED"]], ["value", "Value", "number"], ["effectiveFrom", "Effective from", "date"]], path: () => "/portfolio/price-components" }}
-            actions={[{ label: "End", when: (r) => r.active, run: (r, { call }) => call("DELETE", `/portfolio/price-components/${r.id}`, undefined, "Ended") }]}
+            form={can(profile, "UPDATE_PRODUCT") && { title: "Add a component", method: "PUT", spec: [["product", "Product"], ["componentType", "Type", "select", ["DISCOUNT", "FEE", "TAX"]], ["name", "Name"], ["basis", "Basis", "select", ["PERCENT", "FIXED"]], ["value", "Value", "number"], ["effectiveFrom", "Effective from", "date"]], path: () => "/portfolio/price-components" }}
+            actions={can(profile, "UPDATE_PRODUCT") && [{ label: "End", when: (r) => r.active, run: (r, { call }) => call("DELETE", `/portfolio/price-components/${r.id}`, undefined, "Ended") }]}
           />
         ) : s === "traces" ? (
           <ResourceTab
@@ -334,10 +320,9 @@ export default function ControlsExtensions({ session, notify, profile }) {
       </>
     );
   } else if (tab === "claims") {
-    const s = pick(tab, "limits");
     body = (
       <>
-        {subTabs([["limits", "Per-event limits"], ["income", "Income instalments"], ["rehab", "Rehabilitation"], ["fraud", "Hand-offs"]])}
+        {subTabs}
         {s === "income" ? (
           <IncomeInstalments {...p} />
         ) : s === "limits" ? (
@@ -348,7 +333,7 @@ export default function ControlsExtensions({ session, notify, profile }) {
             subtitle="The most one event pays per product and claim type; an 'Accidental …' claim uses the multiplier (NS-SH05-005, double accidental benefit)."
             path="/portfolio/claim-limits"
             keys={["product", "claimType", "maxPerEvent", "accidentMultiplier", "description", "active"]}
-            form={{ title: "Save a limit", method: "PUT", spec: [["product", "Product"], ["claimType", "Claim type"], ["maxPerEvent", "Max per event", "number"], ["accidentMultiplier", "Accident multiplier", "number"], ["description", "Description", "textarea"]], path: () => "/portfolio/claim-limits" }}
+            form={can(profile, "UPDATE_PRODUCT") && { title: "Save a limit", method: "PUT", spec: [["product", "Product"], ["claimType", "Claim type"], ["maxPerEvent", "Max per event", "number"], ["accidentMultiplier", "Accident multiplier", "number"], ["description", "Description", "textarea"]], path: () => "/portfolio/claim-limits" }}
           />
         ) : s === "rehab" ? (
           <Rehabilitation {...p} />
@@ -358,10 +343,9 @@ export default function ControlsExtensions({ session, notify, profile }) {
       </>
     );
   } else if (tab === "distribution") {
-    const s = pick(tab, "bands");
     body = (
       <>
-        {subTabs([["bands", "Commission bands"], ["persistency", "Persistency"], ["recon", "Reconciliation"]])}
+        {subTabs}
         {s === "bands" ? (
           <ResourceTab
             {...p}
@@ -370,7 +354,7 @@ export default function ControlsExtensions({ session, notify, profile }) {
             subtitle="Rates by intermediary level, premium basis, months in force and agreement version (NS-SH06-002)."
             path="/distribution/commission-bands"
             keys={["id", "product", "intermediaryType", "intermediaryLevel", "premiumBasis", "fromMonth", "toMonth", "agreementVersion", "ratePercent"]}
-            form={{ title: "Add a band", spec: [["product", "Product"], ["intermediaryType", "Intermediary type", "select", ["AGENT", "BROKER", "BANK"]], ["intermediaryLevel", "Level"], ["premiumBasis", "Premium basis", "select", ["MONTHLY", "ANNUAL", "SINGLE"]], ["fromMonth", "From month", "number"], ["toMonth", "To month", "number"], ["agreementVersion", "Agreement version", "number"], ["ratePercent", "Rate %", "number"]], path: () => "/distribution/commission-bands" }}
+            form={can(profile, "MANAGE_DISTRIBUTION") && { title: "Add a band", spec: [["product", "Product"], ["intermediaryType", "Intermediary type", "select", ["AGENT", "BROKER", "BANK"]], ["intermediaryLevel", "Level"], ["premiumBasis", "Premium basis", "select", ["MONTHLY", "ANNUAL", "SINGLE"]], ["fromMonth", "From month", "number"], ["toMonth", "To month", "number"], ["agreementVersion", "Agreement version", "number"], ["ratePercent", "Rate %", "number"]], path: () => "/distribution/commission-bands" }}
           />
         ) : s === "persistency" ? (
           <ResourceTab
@@ -379,14 +363,14 @@ export default function ControlsExtensions({ session, notify, profile }) {
             title="Persistency commission rules"
             subtitle="A bonus on initial commission when enough of an intermediary's business stays in force (FR-099)."
             path="/distribution/persistency-rules"
-            form={{ title: "Save a rule", method: "PUT", spec: [["product", "Product"], ["intermediaryType", "Intermediary type", "select", ["AGENT", "BROKER", "BANK"]], ["monthsInForce", "Months in force", "number"], ["minPersistencyPercent", "Minimum persistency %", "number"], ["bonusPercent", "Bonus %", "number"]], path: () => "/distribution/persistency-rules" }}
-            extra={({ call, action }) => (
+            form={can(profile, "MANAGE_DISTRIBUTION") && { title: "Save a rule", method: "PUT", spec: [["product", "Product"], ["intermediaryType", "Intermediary type", "select", ["AGENT", "BROKER", "BANK"]], ["monthsInForce", "Months in force", "number"], ["minPersistencyPercent", "Minimum persistency %", "number"], ["bonusPercent", "Bonus %", "number"]], path: () => "/distribution/persistency-rules" }}
+            extra={can(profile, "MANAGE_DISTRIBUTION") && (({ call, action }) => (
               <Panel title="Run persistency">
                 <Button busy={action.busy} onClick={() => call("POST", "/distribution/persistency-run", {}, "Persistency run done")}>
                   Run for today
                 </Button>
               </Panel>
-            )}
+            ))}
           />
         ) : (
           <ResourceTab
@@ -395,7 +379,7 @@ export default function ControlsExtensions({ session, notify, profile }) {
             title="Commission reconciliation"
             subtitle="Accrued and paid commission against the subledger, and paid batches against the bank's confirmations (NS-SH06-006)."
             path="/distribution/reconciliation"
-            form={{ title: "Record a bank confirmation (mock bank file)", spec: [["batchRef", "Batch"], ["bankReference", "Bank reference"], ["amount", "Amount", "number"], ["valueDate", "Value date", "date"]], path: () => "/distribution/bank-confirmations" }}
+            form={can(profile, "PAY_COMMISSION") && { title: "Record a bank confirmation (mock bank file)", spec: [["batchRef", "Batch"], ["bankReference", "Bank reference"], ["amount", "Amount", "number"], ["valueDate", "Value date", "date"]], path: () => "/distribution/bank-confirmations" }}
           />
         )}
       </>
@@ -409,18 +393,17 @@ export default function ControlsExtensions({ session, notify, profile }) {
         subtitle="New bank or wallet details are confirmed by the policyholder with a code to their registered mobile and approved by someone else (NS-SH01-005)."
         path="/collections/mandate-changes"
         keys={["ref", "policyRef", "account", "reason", "status", "requestedBy", "verifiedAt", "decidedBy", "mandateRef"]}
-        form={{ title: "Request a change", spec: [["policyRef", "Policy"], ["channel", "Channel", "select", ["DEBIT_ORDER", "MOBILE_WALLET"]], ["institution", "Bank or wallet"], ["accountNumber", "Account number"], ["accountHolder", "Account holder"], ["debitDay", "Debit day", "number"], ["reason", "Reason", "textarea"]], path: () => "/collections/mandate-changes", submitLabel: "Request change", success: "Code sent to the policyholder" }}
-        actions={[
+        form={can(profile, "MANAGE_FINANCE") && { title: "Request a change", spec: [["policyRef", "Policy"], ["channel", "Channel", "select", ["DEBIT_ORDER", "MOBILE_WALLET"]], ["institution", "Bank or wallet"], ["accountNumber", "Account number"], ["accountHolder", "Account holder"], ["debitDay", "Debit day", "number"], ["reason", "Reason", "textarea"]], path: () => "/collections/mandate-changes", submitLabel: "Request change", success: "Code sent to the policyholder" }}
+        actions={can(profile, "MANAGE_FINANCE") && [
           { label: "Enter code", when: (r) => r.status === "AWAITING_CODE", run: (r, { call }) => call("POST", `/collections/mandate-changes/${r.ref}/verification`, { challenge: prompt("Challenge (from the request result)"), code: prompt("Code the policyholder received") }, "Verified") },
           ...decide((r) => `/collections/mandate-changes/${r.ref}/decision`),
         ]}
       />
     );
   } else if (tab === "documents") {
-    const s = pick(tab, "extract");
     body = (
       <>
-        {subTabs([["extract", "OCR"], ["sign", "E-signature"]])}
+        {subTabs}
         {s === "sign" ? (
           <ResourceTab
             {...p}
@@ -429,8 +412,8 @@ export default function ControlsExtensions({ session, notify, profile }) {
             subtitle="Bound to a document already on file. The mock signing provider completes or declines it and records the hash that was signed (section 11)."
             path="/documents/signatures"
             keys={["ref", "documentRef", "signerName", "signerEmail", "purpose", "status", "provider", "providerRef", "documentSha256"]}
-            form={{ title: "Request a signature", spec: [["documentRef", "Document (extraction ref)"], ["signerName", "Signer"], ["signerEmail", "Email"], ["purpose", "Purpose"]], path: () => "/documents/signatures" }}
-            actions={[
+            form={can(profile, "UPDATE_POLICY") && { title: "Request a signature", spec: [["documentRef", "Document (extraction ref)"], ["signerName", "Signer"], ["signerEmail", "Email"], ["purpose", "Purpose"]], path: () => "/documents/signatures" }}
+            actions={can(profile, "UPDATE_POLICY") && [
               { label: "Mock complete", when: (r) => r.status === "REQUESTED", run: (r, { call }) => call("POST", `/documents/signatures/${r.ref}/complete`, { outcome: "COMPLETED" }, "Signed") },
               { label: "Mock decline", when: (r) => r.status === "REQUESTED", run: (r, { call }) => call("POST", `/documents/signatures/${r.ref}/complete`, { outcome: "DECLINED" }, "Declined") },
             ]}
@@ -450,10 +433,9 @@ export default function ControlsExtensions({ session, notify, profile }) {
       </>
     );
   } else if (tab === "integration") {
-    const s = pick(tab, "mappings");
     body = (
       <>
-        {subTabs([["mappings", "Mapping versions"], ["messages", "Mock messages"], ["webhooks", "Mock partner webhooks"]])}
+        {subTabs}
         {s === "mappings" ? (
           <ResourceTab
             {...p}
@@ -462,9 +444,9 @@ export default function ControlsExtensions({ session, notify, profile }) {
             subtitle="Additions are minor versions; removing or retyping a field is breaking and needs a new major (NS-SH12-006)."
             path="/integration/mappings"
             keys={["id", "interfaceCode", "version", "status", "breakingChanges", "fields", "createdBy", "activatedBy"]}
-            form={{ title: "Propose a mapping", spec: [["interfaceCode", "Interface"], ["fields", 'Fields JSON, e.g. {"memberKey":"string"}', "textarea"], ["major", "New major version", "checkbox"]], path: () => "/integration/mappings", body: (v) => ({ ...v, fields: JSON.parse(v.fields || "{}") }) }}
+            form={can(profile, "MANAGE_INTEGRATION") && { title: "Propose a mapping", spec: [["interfaceCode", "Interface"], ["fields", 'Fields JSON, e.g. {"memberKey":"string"}', "textarea"], ["major", "New major version", "checkbox"]], path: () => "/integration/mappings", body: (v) => ({ ...v, fields: JSON.parse(v.fields || "{}") }) }}
             actions={[
-              { label: "Activate", when: (r) => r.status === "PROPOSED", run: (r, { call }) => call("POST", `/integration/mappings/${r.id}/activate`, {}, "Activated") },
+              { label: "Activate", when: (r) => can(profile, "MANAGE_INTEGRATION") && r.status === "PROPOSED", run: (r, { call }) => call("POST", `/integration/mappings/${r.id}/activate`, {}, "Activated") },
               { label: "Contract test", run: (r, { call }) => call("POST", `/integration/mappings/${r.id}/contract-test`, { payload: JSON.parse(prompt("Sample payload JSON") || "{}") }) },
             ]}
           />
@@ -480,14 +462,14 @@ export default function ControlsExtensions({ session, notify, profile }) {
   } else if (tab === "ai") {
     body = (
       <>
-        <Copilot {...p} />
-        <ResourceTab
+        {allowed("READ_REPORT") && <Copilot {...p} />}
+        {allowed("READ_AUDIT") && <ResourceTab
           {...p}
           key="ai"
           title="Validation and fairness runs"
           subtitle="The chatbot against its validation dataset, and the same questions for different personas (NS-AIG-004/005)."
           path="/platform/assistant/validation-runs"
-          extra={({ call, action }) => (
+          extra={can(profile, "MANAGE_CONFIG") && (({ call, action }) => (
             <Panel title="Run and outage test">
               <span className="ws-inline-actions">
                 <Button busy={action.busy} onClick={() => call("POST", "/platform/assistant/validation-run", {}, "Validation run done")}>
@@ -501,15 +483,14 @@ export default function ControlsExtensions({ session, notify, profile }) {
                 </Button>
               </span>
             </Panel>
-          )}
-        />
+          ))}
+        />}
       </>
     );
   } else if (tab === "data") {
-    const s = pick(tab, "ifrs");
     body = (
       <>
-        {subTabs([["ifrs", "IFRS 17"], ["exit", "Exit export"], ["cessions", "Member cessions"]])}
+        {subTabs}
         {s === "exit" ? (
           <ExitExportPanel {...p} />
         ) : s === "cessions" ? (
@@ -529,14 +510,14 @@ export default function ControlsExtensions({ session, notify, profile }) {
             subtitle="The labelled building-block formula writes BEL, risk adjustment and CSM from the book, submits them for a second person's approval, and posts each amount to the subledger (FR-126–135)."
             path="/platform/actuarial-results"
             keys={["ref", "resultType", "valuationDate", "controlTotal", "status", "submittedBy", "basis"]}
-            extra={({ call, action }) => (
+            extra={can(profile, "MANAGE_METRIC") && (({ call, action }) => (
               <Panel title="Run the valuation">
                 <Button busy={action.busy} onClick={() => call("POST", "/platform/ifrs17/valuations", {}, "Valuation submitted and posted")}>
                   Run valuation
                 </Button>
               </Panel>
-            )}
-            actions={[
+            ))}
+            actions={can(profile, "APPROVE_METRIC") && [
               { label: "Approve", when: (r) => r.status === "SUBMITTED", run: (r, { call }) => call("POST", `/platform/actuarial-results/${r.ref}/decision`, { approve: true, note: prompt("Approval note") || "Approved" }, "Approved") },
               { label: "Reject", when: (r) => r.status === "SUBMITTED", run: (r, { call }) => call("POST", `/platform/actuarial-results/${r.ref}/decision`, { approve: false, note: prompt("Why is it rejected?") || "Rejected" }, "Rejected") },
             ]}
@@ -545,10 +526,9 @@ export default function ControlsExtensions({ session, notify, profile }) {
       </>
     );
   } else if (tab === "decisions") {
-    const s = pick(tab, "decisions");
     body = (
       <>
-        {subTabs([["decisions", "D01–D18"], ["partials", "164 partials"], ["promote", "This service"], ["opening", "Opening balances"]])}
+        {subTabs}
         {s === "partials" ? (
           <ResourceTab
             {...p}
@@ -566,7 +546,7 @@ export default function ControlsExtensions({ session, notify, profile }) {
             subtitle="nsurely is one service. Record the build that this service is running."
             path="/ops/promotions"
             keys={["buildRef", "stage", "note", "recordedBy", "recordedAt"]}
-            form={{
+            form={can(profile, "MANAGE_INTEGRATION") && {
               title: "Record the build",
               spec: [["buildRef", "Build reference"], ["stage", "Stage", "select", ["SERVICE"]], ["note", "Note"]],
               path: () => "/ops/promotions",
@@ -605,7 +585,7 @@ export default function ControlsExtensions({ session, notify, profile }) {
   return (
     <>
       <Heading eyebrow="CONTROLS" title="Controls & extensions" subtitle="Approvals, rules, mock integrations and data controls added to close the audit gaps. External services run against mock providers until the insurer connects real ones." />
-      <Tabs value={tab} onChange={setTab} tabs={TABS} />
+      <Tabs value={tab} onChange={setTab} tabs={tabs} />
       {body}
     </>
   );
@@ -692,7 +672,7 @@ function SignOffPolicies({ session, notify, profile }) {
             key: "actions",
             label: "",
             render: (r) =>
-              r.youCanDecide ? (
+              r.youCanDecide && can(profile, "APPROVE_SIGNOFF_POLICY") ? (
                 <span className="detail-actions">
                   <Button variant="secondary" busy={action.busy} onClick={() => decide(r, true)}>Approve</Button>
                   <Button variant="ghost" busy={action.busy} disabled={!note.trim()} onClick={() => decide(r, false)}>Reject</Button>
@@ -756,7 +736,7 @@ function SignOffPolicies({ session, notify, profile }) {
   );
 }
 
-function IncomeInstalments({ session, notify }) {
+function IncomeInstalments({ session, notify, profile }) {
   const [claim, setClaim] = useState("");
   return (
     <>
@@ -774,20 +754,20 @@ function IncomeInstalments({ session, notify }) {
           subtitle="Monthly payments from the first payment date to cessation, escalating on each anniversary. Paying settles the next month already due (NS-SH05-006)."
           path={`/group/claims/${claim}/instalments`}
           keys={["sequenceNo", "dueDate", "amount", "status", "paymentReference"]}
-          extra={({ call, action }) => (
+          extra={can(profile, "SETTLE_CLAIM") && (({ call, action }) => (
             <Panel title="Pay the next due instalment">
               <Button busy={action.busy} onClick={() => call("POST", `/group/claims/${claim}/instalments/pay`, { paymentReference: prompt("Payment reference") || "" }, "Instalment paid")}>
                 Pay next due
               </Button>
             </Panel>
-          )}
+          ))}
         />
       )}
     </>
   );
 }
 
-function Rehabilitation({ session, notify }) {
+function Rehabilitation({ session, notify, profile }) {
   const [claim, setClaim] = useState("");
   return (
     <>
@@ -804,17 +784,17 @@ function Rehabilitation({ session, notify }) {
           title={"Rehabilitation and review requirements · " + claim}
           subtitle="Blocking requirements hold approval until completed or waived (NS-GL02-004)."
           path={`/group/claims/${claim}/rehabilitation`}
-          form={{ title: "Add a requirement", spec: [["requirement", "Requirement", "textarea"], ["dueDate", "Due date", "date"], ["blocking", "Holds approval", "checkbox"]], path: () => `/group/claims/${claim}/rehabilitation`,
+          form={can(profile, "ASSESS_CLAIM") && { title: "Add a requirement", spec: [["requirement", "Requirement", "textarea"], ["dueDate", "Due date", "date"], ["blocking", "Holds approval", "checkbox"]], path: () => `/group/claims/${claim}/rehabilitation`,
             // The API treats a missing flag as blocking; send what the box shows, ticked or not.
             body: (v) => ({ ...v, blocking: Boolean(v.blocking) }) }}
-          actions={[{ label: "Complete", when: (r) => r.status === "OPEN", run: (r, { call }) => call("POST", `/group/claims/${claim}/rehabilitation/${r.id}/close`, { status: "COMPLETED", note: prompt("What was done?") || "Completed" }, "Completed") }]}
+          actions={can(profile, "ASSESS_CLAIM") && [{ label: "Complete", when: (r) => r.status === "OPEN", run: (r, { call }) => call("POST", `/group/claims/${claim}/rehabilitation/${r.id}/close`, { status: "COMPLETED", note: prompt("What was done?") || "Completed" }, "Completed") }]}
         />
       )}
     </>
   );
 }
 
-function Investments({ session, notify }) {
+function Investments({ session, notify, profile }) {
   const [policy, setPolicy] = useState("");
   const [fund, setFund] = useState("BALANCED");
   // Loading prices happens in the Funds tab; bump this so the Prices list below fetches again and shows them.
@@ -833,7 +813,7 @@ function Investments({ session, notify }) {
         subtitle="Unit-linked funds with charges and the latest approved price (FR-226..235)."
         path="/investments/funds"
         keys={["code", "name", "riskClass", "allocationChargePercent", "managementFeePercent", "status", "latestPrice"]}
-        form={{ title: "Mock asset-manager price feed", subtitle: "Generates proposed prices; another person approves each before use.", spec: [["fundCode", "Fund"], ["from", "From", "date"], ["days", "Days", "number"]], path: () => "/investments/prices/mock-feed", submitLabel: "Load prices" }}
+        form={can(profile, "UPDATE_PRODUCT") && { title: "Mock asset-manager price feed", subtitle: "Generates proposed prices; another person approves each before use.", spec: [["fundCode", "Fund"], ["from", "From", "date"], ["days", "Days", "number"]], path: () => "/investments/prices/mock-feed", submitLabel: "Load prices" }}
         onChanged={pricesLoaded}
       />
       <Panel title="Prices awaiting approval">
@@ -848,7 +828,7 @@ function Investments({ session, notify }) {
         title={"Prices · " + fund}
         path={`/investments/funds/${fund}/prices`}
         keys={["id", "priceDate", "bid", "offer", "source", "status", "proposedBy", "approvedBy"]}
-        actions={[{ label: "Approve", when: (r) => r.status === "PROPOSED", run: (r, { call }) => call("POST", `/investments/prices/${r.id}/approve`, {}, "Price approved") }]}
+        actions={can(profile, "ACTIVATE_PRODUCT") && [{ label: "Approve", when: (r) => r.status === "PROPOSED", run: (r, { call }) => call("POST", `/investments/prices/${r.id}/approve`, {}, "Price approved") }]}
       />
       <Panel title="Policy">
         <Field label="Policy reference">
@@ -863,14 +843,14 @@ function Investments({ session, notify }) {
           title={"Statement · " + policy}
           path={`/investments/policies/${policy}/statement`}
           keys={["policyRef", "totalValue", "allocations", "holdings"]}
-          form={{ title: "Switch funds", spec: [["fromFund", "From fund"], ["toFund", "To fund"], ["percent", "Percent of units", "number"]], path: () => `/investments/policies/${policy}/switch`, submitLabel: "Switch" }}
-          extra={({ call, action }) => (
+          form={can(profile, "MANAGE_SERVICING") && { title: "Switch funds", spec: [["fromFund", "From fund"], ["toFund", "To fund"], ["percent", "Percent of units", "number"]], path: () => `/investments/policies/${policy}/switch`, submitLabel: "Switch" }}
+          extra={can(profile, "MANAGE_SERVICING") && (({ call, action }) => (
             <Panel title="Allocation">
               <Button busy={action.busy} variant="secondary" onClick={() => call("PUT", `/investments/policies/${policy}/allocation`, { allocations: [{ fundCode: "BALANCED", percent: 60 }, { fundCode: "MONEY", percent: 40 }], instructedBy: "Policyholder (signed form)" }, "Allocation set")}>
                 Set 60% Balanced / 40% Money Market
               </Button>
             </Panel>
-          )}
+          ))}
         />
       )}
     </>
